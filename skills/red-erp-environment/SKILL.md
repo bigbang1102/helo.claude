@@ -1,6 +1,6 @@
 ---
 name: red-erp-environment
-description: Connect safely to Red ERP databases and remote/UAT machines by loading the user's private environment.md first. Use for MySQL queries, database troubleshooting, redTools/gen-server checks, UNC/SMB access, WildFly target inspection, deployment-path checks, server logs, or requests mentioning DB, database, remote, UAT, 137, 233, 238, REDDS, standalone.xml, or redTools.
+description: Use when Red ERP work needs MySQL or database access, redTools/gen-server checks, SSH or UNC access, WildFly UAT inspection, deployed-file verification, server logs, or mentions DB, remote, UAT, 137, 233, 238, REDDS, standalone.xml, reportdefault, or redTools.
 ---
 
 # Red ERP Environment
@@ -23,7 +23,7 @@ Confirm the intended purpose before connecting:
 
 - Excel generation/redTools work uses the gen-server endpoint and its database from `environment.md`.
 - UAT application behavior uses the datasource actually configured on the target WildFly server. Read `standalone.xml` and resolve the JNDI datasource (commonly `java:/REDDS`) before choosing a database.
-- Remote file or log inspection uses the target UNC/SMB path from `environment.md`.
+- Remote file or log inspection uses the connection method and target path from `environment.md`. For UAT 233, use the SSH workflow below because its previous UNC share is no longer available.
 - A dev checkout is not evidence of what is deployed. Compare the actual target file and `LastWriteTime` before diagnosing runtime behavior.
 
 Never assume that the gen database and the application database are the same.
@@ -39,6 +39,52 @@ Never assume that the gen database and the application database are the same.
 4. Report which target was reached without revealing credentials.
 5. Perform only the authorized operation.
 6. Verify against the same target environment, not a local copy.
+
+## UAT 233 via SSH
+
+Use the SSH alias `red233` for read-only inspection of `192.168.24.233`. Keep the account name and identity-file path in the user's private SSH configuration or `environment.md`; never copy them into this skill or chat. RDP is for human GUI access. SSH is the automation path.
+
+The actual WildFly standalone directory on 233 is:
+
+`E:\redr2_uat\wildfly-30.0.0.Final\standalone`
+
+Quick connection check:
+
+```powershell
+ssh red233 whoami
+```
+
+For commands containing Windows paths or PowerShell expressions, send an encoded PowerShell script to avoid local/remote quoting errors:
+
+```powershell
+$remoteScript = @'
+$standalone = 'E:\redr2_uat\wildfly-30.0.0.Final\standalone'
+Get-Item -LiteralPath (Join-Path $standalone 'log\server.log') |
+    Select-Object FullName, Length, LastWriteTime
+Get-Content -LiteralPath (Join-Path $standalone 'log\server.log') -Tail 200
+'@
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($remoteScript))
+ssh -o BatchMode=yes red233 powershell -NoProfile -EncodedCommand $encoded
+```
+
+The deployed report root is:
+
+`E:\redr2_uat\wildfly-30.0.0.Final\standalone\deployments\redjaka.ear\red.war\reportdefault`
+
+To prove that a deployment reached 233, compare the exact remote file with the local source by SHA-256. A commit or local timestamp alone is not deployment evidence:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '<local-file>'
+
+$remoteScript = @'
+Get-FileHash -Algorithm SHA256 -LiteralPath '<absolute-file-on-233>' |
+    Select-Object Path, Hash
+'@
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($remoteScript))
+ssh -o BatchMode=yes red233 powershell -NoProfile -EncodedCommand $encoded
+```
+
+Default to read-only cmdlets such as `Test-Path`, `Get-Item`, `Get-Content`, and `Get-FileHash`. Do not use `Set-Content`, `Copy-Item`, `Move-Item`, `Remove-Item`, deploy, or restart commands unless the user explicitly authorizes the exact operation and target. Do not retry the retired `\\192.168.24.233\redr2_uat` share.
 
 ## Database rules
 
