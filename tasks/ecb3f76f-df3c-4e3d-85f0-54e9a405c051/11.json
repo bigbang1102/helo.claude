@@ -1,0 +1,8 @@
+{
+  "id": "11",
+  "subject": "DB fix wfdownloadexcel PC-A04-0/PC-B04-0 (completed)",
+  "description": "Applied 5 transactional UPDATEs to wfdownloadexcel.EXPRESSION for PC-A04-0 (txtype 'ib'->'ib5', movementtypecode->movcode sort1/2, +refdocno sort1/2) and PC-B04-0 (+refdocno sort1/2), committed after verification. Backups saved to scratchpad as backup_PC-*.sql.",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -1,0 +1,8 @@
+{
+  "id": "15",
+  "subject": "AP-A04-0: add department JOIN + depcode to SQL",
+  "description": "No depcode column exists (refdocno already present). Add LEFT JOIN departmentdepartment + depcode/depname to SELECT, add depcode branch to sort_field1/2, blankWhenNull fix on $F{txtype}, caption fixes (method param already has default, skip).",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

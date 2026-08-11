@@ -1,0 +1,8 @@
+{
+  "id": "19",
+  "subject": "Compile all 6 AP-A0X-0 jrxml with JDK21 jshell",
+  "description": "After all 6 files edited and paren-balance-verified, compile AP-A02-0 through AP-A07-0 in one batched jshell script using the sanctioned method (real JDK21, JasperCompileManager.compileReportToFile, no custom compiler). Verify bytecode major version 65.",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

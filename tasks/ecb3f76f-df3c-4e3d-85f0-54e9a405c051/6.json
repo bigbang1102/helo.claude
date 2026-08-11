@@ -1,0 +1,8 @@
+{
+  "id": "6",
+  "subject": "Add refdocno to PC-B04-0.jrxml noData info-value chain",
+  "description": "Same refdocno fix as pageHeader info-value, applied to noData band's duplicate copy (~line 1923-1951)",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

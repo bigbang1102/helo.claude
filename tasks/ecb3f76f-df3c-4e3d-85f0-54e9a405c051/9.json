@@ -1,0 +1,8 @@
+{
+  "id": "9",
+  "subject": "Mirror all display-chain fixes from PC-B04-0 into PC-A04-0.jrxml",
+  "description": "Group-header sort_field1/2 labels, pageHeader title caption, pageHeader info-value, noData title caption, noData info-value - add refdocno (and depname/depcode where missing) to each, same as done for PC-B04-0.jrxml. Then compile-test.",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

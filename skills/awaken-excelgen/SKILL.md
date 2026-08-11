@@ -12,7 +12,7 @@ Skill สำหรับงาน **Excel gen เท่านั้น** — เ
 
 โครงคงที่อยู่ในไฟล์นี้ · ความรู้ต่อเอกสาร (BDNAME/quirk/สถานะ) สะสมใน **`casebook.md`** (ข้างไฟล์นี้)
 
-> **สถานะ: ผ่านงานจริง 5 เอกสาร (CAC, CJ, CA, Lead, PDE/POS DayEnd) — 2026-07-21..23** ทุกข้อในเช็คลิสต์ล้วนมาจากที่เคยพลาดจริง
+> **สถานะ: ผ่านงานจริง 10+ เอกสาร (CAC, CJ, CA, Lead, PDE/POS DayEnd, SLU, GLC, ARU, APU, BST, BankreconcileConfig) — 2026-07-21..31** ทุกข้อในเช็คลิสต์ล้วนมาจากที่เคยพลาดจริง
 
 ---
 
@@ -24,6 +24,12 @@ Skill สำหรับงาน **Excel gen เท่านั้น** — เ
 - [ ] **ถ้ามี spec/ไฟล์ layout มากกว่า 1 อัน → เทียบก่อนว่าขัดกันไหม แล้ว "ถามให้ชัดว่าอันไหนเป็นหลัก" ก่อนเริ่มงานใหญ่** — POS OB มี 2 spec (`เรียงฟิลด์_V2_grid` กับ `ERP_POS_OB_ChangeOB`) เรียง master **ต่างกันมาก** (businessentity ขึ้นก่อน vs movementtype ขึ้นก่อน, default คนละที่) · ผมเลือก spec ที่ user ส่งทีหลังโดยไม่เทียบ → **ทำ reorder 89 field + set_display + item col M เสร็จหมด แล้ว user บอกผิด spec ต้อง redo ทั้งก้อน** (เสียเวลามหาศาล)
 - [ ] **งาน reorder = irreversible + แพง** → ลงมือเฉพาะเมื่อ spec ชัด 100% · ถ้า input 2 อันขัดกัน อย่าเดาว่าอันล่าสุด = อันจริง · ใช้ AskUserQuestion ยืนยันก่อน
 - [ ] เทียบ spec หลายอันที่จุดที่ต่างกันชัด: field แรกของแท็บแรก · การวาง default · field ที่มี/ไม่มี (เช่น businessentity) · ชื่อ/ลำดับแท็บ
+
+### ⛔⛔⛔ 0.5 `#sk#`/`#user-key#`/`#findBy#` ต้องเป็น field scalar ที่เป็น key จริงเท่านั้น (บทเรียนแพงที่สุด — BankreconcileConfig 2026-07-30, ทำ WildFly production boot ไม่ผ่านทั้งเซิร์ฟเวอร์)
+- [ ] **ก่อน gen ทุกครั้ง เปิด `advance_usecase` เช็คแถว `#sk#`/`#user-key#`/`#findBy#` (col B) ว่าเป็นชื่อ field ที่เป็น String/int ธรรมดาและเป็น key จริงของเอกสาร (มักคือ `code` หรือ `txno`) — ห้ามเป็น field ประเภท Reference เด็ดขาด** (เช่น `businessentity`)
+- [ ] ถ้า sk/user-key/findBy ตั้งเป็น field Reference โดยไม่ตั้งใจ (เช่น copy-paste จาก field แรกของเอกสารโดยไม่เช็ค) → redTools generator จะสร้างโค้ดพัง: `public Model get(null businessentity)` (type เป็นคำว่า `null` ตรงๆ), `public void delete( businessentity)` (ไม่มี type เลย), SQL string ที่ต่อ `+` แล้วขาดครึ่ง → compile fail 4 ไฟล์พร้อมกัน (`Models`/`ModelsImpl`/`DAO`/`FacadeEJB`) → EJB class ไม่ถูกสร้าง → **WildFly ทั้งเซิร์ฟเวอร์ boot ไม่ผ่าน 20+ service ล้มตาม** ไม่ใช่แค่เอกสารนั้นพัง
+- [ ] เอกสารตระกูล **config/master** (key = `code`) ต่างจากตระกูล **transaction** (key = `txno`) — pattern ที่ปลอดภัยกับ txno-key ไม่ได้แปลว่าปลอดภัยกับ code-key เสมอไป โดยเฉพาะเมื่อมี field Reference (เช่น businessentity) วางอยู่ในเอกสารด้วย
+- [ ] ถ้า WildFly boot fail หลัง deploy: **อย่าเดาว่า "ไฟล์ยังไม่ได้ก็อป/cache ค้าง"** (pattern ที่เจอบ่อยกับ webinterface.xml) — เปิด jar ที่ error พูดถึงด้วย ZipFile/PowerShell เช็ค entries จริงก่อนว่า class ที่ต้องการมีอยู่จริงไหม ถ้าไม่มีเลย = compile fail ตั้งแต่ฝั่ง gen (238) ไม่ใช่ deploy step พลาด — เช็ค `tomcat.log` บน 238 หา `error >>> <filename>.java` (แต่ log ไม่บอกสาเหตุจริง ต้องเปิด source `.java` อ่านเองหา syntax error)
 
 ### A. โครงไฟล์ / การเรียง field
 - [ ] **`advance_usecase` เป็นสูตร ห้ามเขียนทับ** — เรียงที่ `standard_usecase` + ย้าย constrain/other/formula + adv c23/c30 เท่านั้น
@@ -43,11 +49,38 @@ Skill สำหรับงาน **Excel gen เท่านั้น** — เ
 ### C. caption / ชื่อ (อ่านจาก spec เท่านั้น)
 - [ ] **caption ต้องอ่านจาก spec ของเอกสารนั้น** — ห้ามก็อปจากเอกสารอื่น (เคยก็อป "ประเภทงานเอกสาร" ทับ "ประเภทรายการย่อย") · caption อยู่ใน `webinterface.xml` (`fieldcaption=`) 2 ไฟล์ (หลัก + `quick\`) ไม่ใช่ DB
 
-### D. set_display — 4 บล็อค เช็คให้ครบ
+### D. set_display — ⛔ ต้องครบ 4 บล็อคเสมอ ห้ามตัดบล็อคไหนออก (BST 2026-07-29: ตัดออก 3 บล็อค → user ต้องบอกแก้ 3 รอบ)
+- [ ] **⛔⛔ ครบ 4 บล็อค**: (1) wfdisplayitemdisplaytab (2) wfdisplayitemsubtab (3) wfdisplay_displayattributeconf (4) wfdisplay_displayoptionconf — **ห้ามตัดออกแม้คิดว่าเอกสารไม่ต้องการ** (BST เคยตัดเหลือ 1 บล็อค → item ไม่ขึ้น, ข้อมูลภายในไม่แสดง, ต้องแก้ 3 รอบ)
+- [ ] **scan item ถึงท้ายไฟล์**: BST มี item ซ่อนที่ std rows 69-93 ซึ่งไกลจาก range ปกติ (R8-R35) ถ้า scan แค่ 35 แถวจะหลุด
 - [ ] **BDNAME** ถาม user (เดาไม่ได้) + เช็คไม่ชน: `SELECT DISTINCT bdname FROM wfdisplayitemdisplaytab`
 - [ ] **`wfdisplayitemsubtab` ITEM_TABNAME = `DeleteItemForm<X>`** (Form **ไม่ใช่** From!)
 - [ ] **`SHOW_FIELDLIST`: field ที่เป็น Reference เติม `Code` ตัวใหญ่** (เช่น `attachfiletype`→`attachfiletypeCode`) — เช็คชนิดข้อมูลใน standard_usecase col C
-- [ ] **`wfdisplay_displayattributeconf` ต้องมี** — field หน้าข้อมูลภายในตั้ง `readonly` ทุกตัว · **FIELDLIST ต่างตามตระกูล** เช็ค DB: `SELECT fieldname FROM wfdisplay_displaymasterconf WHERE requestname='<doc>' AND field_subtab='ข้อมูลอ้างอิง'` (ข้อมูลผู้ใช้ = คนละแท็บ ไม่นับ)
+- [ ] **`wfdisplay_displayattributeconf` ต้องมี** — ⚠️ **แก้ 2026-07-29: ข้อมูลผู้ใช้ก็นับด้วย ไม่ใช่ "คนละแท็บไม่นับ" แบบที่เคยเข้าใจผิด** — ดูตารางมาตรฐาน readonly-per-tab ด้านล่าง (ยืนยันโดย user เป็นกฎกลางของทั้งระบบ)
+
+#### ⛔⛔ มาตรฐาน readonly ตามหมายเลขแท็บ (กฎกลางทั้งระบบ — ยืนยันโดย user 2026-07-29)
+
+ทุกเอกสารที่มีระบบ tab เลข (`1. ข้อมูลหลัก`, `2. ...` ฯลฯ) ให้ยึดตารางนี้ว่าแท็บไหน**คีย์ได้** vs **readonly ทั้งแท็บ**:
+
+| แท็บ (เลข) | สถานะ |
+|---|---|
+| 1 ข้อมูลหลัก | คีย์ได้ (ยกเว้นเอกสาร PRA/PRI ที่ auto สร้าง → readonly ทั้งหมด) |
+| 2 ข้อมูลเพิ่มเติม | คีย์ได้ (ยกเว้น PRA/PRI) |
+| 3 ข้อมูลคู่ค้า | คีย์ได้ (ยกเว้น PRA/PRI) |
+| 4 ข้อมูลการรับสินค้า | คีย์ได้ (ยกเว้น PRA/PRI) |
+| 5 มูลค่า / 5.1 มูลค่าตามสกุลเงินหลัก | readonly |
+| 6 ข้อมูลภาษี | readonly |
+| **7 ข้อมูลผู้ใช้** | **readonly ทั้งแท็บ** (createtime, createby, user_owner, role_owner, user_destination, role_destination) |
+| 8 ***รายการส่งเสริมการขาย | readonly |
+| 9 ***รายละเอียดPOS | readonly |
+| 10 ***ราคาทอง | readonly |
+| 11 ***ออมทอง | readonly |
+| 12 ***ข้อมูลภายใน | readonly (flow_ref*/parent_ref* หรือชุด field ที่อยู่ในแท็บนี้จริงของเอกสารนั้น) |
+
+เอกสารบางตระกูลใช้เลข 8/9 ซ้ำกับชื่ออื่น (เช่น `8 ข้อมูลการปิดสิ้นวัน`, `9 สร้างคู่ค้า/ลูกค้า (BP)`) — **ก็ readonly เหมือนกันเพราะเป็นแท็บลำดับ 5+ ทั้งคู่** กฎคือ: **แท็บ 1-4 (ข้อมูลหลักของเอกสารเอง) คีย์ได้, แท็บ 5 ขึ้นไปทั้งหมด (รวม ***extend-master ทุกอัน) readonly**
+- [ ] **ทุกครั้งที่สร้าง `wfdisplay_displayattributeconf` ให้รวม field ของ "ข้อมูลผู้ใช้" (createtime, createbyCode, user_owner, role_owner, user_destination, role_destination) เข้าไปใน FIELDLIST เดียวกันกับ field ของแท็บ readonly อื่นๆ เสมอ** (แถวเดียว comma-separated ทั้งหมด ไม่แยกแถวต่อแท็บ — ตามแบบ CPOSOB) · `createby` เป็น Reference ต้องเติม `Code`
+- [ ] FIELDLIST ของแท็บ ***ข้อมูลภายใน ยังต้องเช็คจริงจาก field ที่อยู่ในแท็บนั้นของเอกสาร (บางเอกสารมีแค่ init_type/parent_ref, บางเอกสารมี flow_ref ด้วย) — ห้ามสมมติชุดเดียวกันทุกเอกสาร
+- [ ] **เอกสารบางตระกูล (เช่น Formintent/Formloan) ไม่มี field กลุ่ม "ข้อมูลผู้ใช้" มาตรฐานเลย** (ไม่มี createtime/user_owner ให้ readonly) — เช็ค DB จริงก่อนเขียน FIELDLIST เสมอ อย่า assume ว่าทุกเอกสารมี field set เดียวกัน
+- [ ] **เมื่อกฎ readonly กลางเปลี่ยน/ถูกยืนยันใหม่ ต้องไล่ sync ย้อนหลังกับเอกสารเก่าทุกตัวที่ gen ไปแล้วก่อนหน้านั้นด้วย** ไม่ใช่แค่ apply กับเอกสารใหม่ — วิธีไล่เช็คเร็ว: `SELECT * FROM wfdisplay_displayattributeconf WHERE bdname='<BDNAME>'` เทียบ FIELDLIST กับกฎล่าสุดทีละเอกสาร (เคสจริง: Lead/CAC/CJ/CA ยัง fieldlist เก่าจากก่อน 2026-07-29 ทั้งที่กฎเปลี่ยนไปแล้ว)
 
 ### E. ⛔ ต้นเหตุที่ field ไม่แสดง (ก่อนไล่ debug ยาว — เช็คนี้ก่อน!)
 - [ ] config การแสดง field อยู่ที่ **เครื่อง gen 172**: `businessdocumentextend\<module>\<Doc>.xml` — ถ้า **read-only** gen ทับไม่ได้ → เอา read-only ออก + ตั้ง field เป็น **Show** ที่ `http://192.168.24.172:8080/admin/control/` → Business Document Management
@@ -56,6 +89,8 @@ Skill สำหรับงาน **Excel gen เท่านั้น** — เ
 ### F. verify ก่อนบอกว่าเสร็จ
 - [ ] เทียบ marker ทีละ field เทียบต้นฉบับ (ไม่มี field หาย/marker เพี้ยน)
 - [ ] **behavior บน target จริงยังไม่เห็นด้วยตา → บอกระดับความมั่นใจ อย่าฟันธง** (ดู [[feedback-verify-uncertainty-before-asserting]])
+- [ ] **เอกสารที่มี item เดียว (1 item) จะไม่มีปุ่ม tab bar โดย design ไม่ใช่บั๊ก** — `header_master.jsp` ไม่สร้างปุ่ม tab ถ้ามี item แค่ตัวเดียว แล้วโชว์ grid ตรงเลยแทน (เทียบ ContactActivity 1 item = ไม่มีปุ่ม vs Lead 3 items = มีปุ่มปกติ) ก่อนสรุปว่า "item ไม่ขึ้น" ให้เช็คจำนวน item ใน `wfdisplayitemdisplaytab` ก่อน แล้ว verify ด้วยการลอง submit จริงว่า grid ใช้งานได้ ไม่ใช่ดูแค่ว่ามีปุ่ม tab หรือไม่
+- [ ] **console error สีแดงไม่ได้แปลว่า feature พังเสมอไป** — บาง error (เช่น script ส่วนกลางที่พยายาม init grid ของเอกสารอื่นในทุกหน้า ไม่เกี่ยวกับเอกสารที่เปิดอยู่) เป็น noise ที่มีอยู่ทั่วระบบ ต้อง verify ด้วยการทำ transaction จริงจนจบ (บันทึกสำเร็จ) ก่อนตัดสินว่า error นั้นบล็อกการทำงานจริงหรือไม่
 
 ### G. ⛔ READONLY ระบบใหม่ — ใช้ `wfdisplay_displayattributeconf` เป็นหลัก
 - [ ] ระบบใหม่ใช้ `wfdisplay_displayattributeconf` เป็นแหล่งหลักของ readonly และ Excel กำหนดค่าชุดเดียวกันผ่าน sheet `set_display`
@@ -199,7 +234,7 @@ key = `requestname` (ชื่อ module) + `orderno` (ทีละ 100 เร�
 |---|---|
 | `wfdisplayitemdisplaytab` | แท็บ item ด้านล่างจอมีอะไรบ้าง · รูปแบบ `ItemName\|ชื่อไทย` คั่น `,` |
 | `wfdisplayitemsubtab` | ในแต่ละแท็บโชว์คอลัมน์อะไร · 1 แถว = 1 คอลัมน์ (`ITEM_TABNAME`=**`DeleteItemForm<X>`**, `ITEM_SUBTABNAME`=หัวคอลัมน์ไทย, `SHOW_FIELDLIST`=field, ORDERNO 100/200/…) · **field ที่เป็น Reference ต้องเติม `Code` (ตัวใหญ่) ต่อท้าย** เช่น `attachfiletype`→`attachfiletypeCode` (ดูชนิดข้อมูลใน standard_usecase col C · ยืนยัน DB: STX/ACD/ASP/ASD/GLTX ใช้ `attachfiletypeCode` หมด) |
-| `wfdisplay_displayattributeconf` | **field readonly — ต้องใส่ field หน้าข้อมูลภายในทุกตัว** (ITEM_NAME=`master`, ATTRIBUTE_TYPE=`readonly`, FIELDLIST=รายชื่อ field internal) |
+| `wfdisplay_displayattributeconf` | **field readonly — ทุกแท็บลำดับ 5 ขึ้นไป รวมข้อมูลผู้ใช้และทุกแท็บ `***`** (ITEM_NAME=`master`, ATTRIBUTE_TYPE=`readonly`, FIELDLIST=รวม field ข้อมูลผู้ใช้ + field ข้อมูลภายใน แถวเดียวกัน) |
 | `wfdisplay_displayoptionconf` | tab/subtab ที่มี `***` (extend-master/extend-item) |
 
 แต่ละบล็อคมี `#config-name#` / `#table-name#` / `#delete-bdname-list#` นำหน้า
@@ -210,17 +245,19 @@ key = `requestname` (ชื่อ module) + `orderno` (ทีละ 100 เร�
 (เคยเขียน `DeleteItemFrom` (From) ผิด → item subtab ไม่แสดง · user แก้ DB From→Form หมดแล้ว 2026-07-22 · **ห้ามพลาดอีก**)
 
 ### ⚠️ set_display ต้องมีบล็อค `wfdisplay_displayattributeconf` ด้วย (จำเป็น)
-field ทุกตัวที่อยู่หน้า **ข้อมูลภายใน** ต้องตั้ง `readonly`:
+field ทุกตัวที่อยู่ในแท็บลำดับ **5 ขึ้นไป** (รวม **ข้อมูลผู้ใช้** และทุกแท็บ `***`) ต้องตั้ง `readonly` — ดูตารางมาตรฐาน readonly-per-tab ในเช็คลิสต์ข้อ D ด้านบน (แก้ 2026-07-29: เดิมเข้าใจผิดว่าข้อมูลผู้ใช้ไม่นับ ผิด — user ยืนยันเป็นกฎกลาง):
 ```
 #delete-bdname-list#  <BDNAME>
 BDNAME  ITEM_NAME  ATTRIBUTE_TYPE  FIELDLIST
-<BDNAME>  master  readonly  flow_refdoctype,flow_refdocno,exists_txno,parent_role_owner,role_owner
+<BDNAME>  master  readonly  createtime,createbyCode,user_owner,role_owner,user_destination,role_destination,flow_refdoctype,flow_refdocno,parent_refdoctype,parent_refdocno
 ```
+(ตัวอย่างนี้รวมข้อมูลผู้ใช้ + ข้อมูลภายในไว้แถวเดียวกัน — `createby` เป็น Reference ต้องเติม `Code`)
 ถ้าไม่ตั้ง → field หน้าข้อมูลภายในจะไม่แสดง/แสดงผิด (เคสจริง Formloan 2026-07-22)
-**⚠️ FIELDLIST ไม่ตายตัว — ต่างตามตระกูลเอกสาร** เช็คทุกครั้ง: `SELECT fieldname FROM wfdisplay_displaymasterconf WHERE requestname='<doc>' AND field_subtab='ข้อมูลอ้างอิง'`
-- Lead / ContactActivity: `flow_refdoctype,flow_refdocno,parent_refdoctype,parent_refdocno`
+**⚠️ FIELDLIST ส่วนแท็บ ***ข้อมูลภายใน ไม่ตายตัว — ต่างตามตระกูลเอกสาร** เช็คทุกครั้ง: `SELECT fieldname FROM wfdisplay_displaymasterconf WHERE requestname='<doc>' AND field_subtab='ข้อมูลอ้างอิง'`
+- Lead / ContactActivity / SLU: `flow_refdoctype,flow_refdocno,parent_refdoctype,parent_refdocno`
 - Formintent / Formloan: `flow_refdoctype,flow_refdocno,exists_txno,parent_role_owner,role_owner`
-(sd.tsv hardcode ชุด Formintent ไว้ — เอกสารตระกูลอื่นต้องแก้ FIELDLIST เอง) · **ข้อมูลผู้ใช้ เป็นคนละแท็บ ไม่นับ**
+- GLC (GLTxCostCenter): `init_type,parent_refdoctype,parent_refdocno` (flow_refdoctype/flow_refdocno ของเอกสารนี้อยู่แท็บ 2 ไม่ใช่แท็บ 12 — เช็คตำแหน่งจริงจาก spec เสมอ)
+(sd.tsv hardcode ชุด Formintent ไว้ — เอกสารตระกูลอื่นต้องแก้ FIELDLIST เอง) · **ส่วนข้อมูลผู้ใช้ (createtime,createbyCode,user_owner,role_owner,user_destination,role_destination) คงที่ทุกเอกสาร รวมเข้า FIELDLIST เดียวกันเสมอ**
 
 ### ⛔⛔ ต้นเหตุจริงที่ field ไม่แสดง — config อยู่ที่เครื่อง gen (172) ไม่ใช่ปลายทาง!
 **การแสดง field ของ business document คุมจากไฟล์** `businessdocumentextend\<module>\<Doc>.xml` **บนเครื่อง gen (192.168.24.172)**:
@@ -241,6 +278,9 @@ BDNAME  ITEM_NAME  ATTRIBUTE_TYPE  FIELDLIST
 - **export CSV ต้องใช้ format code `62` (UTF-8)** — code 6 = ANSI ทำภาษาไทยเป็น `????`
 - **ข้อความไทยใน `{ }` block ของ command ยาว → PowerShell parser ค้างรอ input ทั้งสคริปต์ไม่รันเลย (ไม่มี output ใดๆ)**
   → เขียนเป็นไฟล์ `.ps1` แบบ **ASCII ล้วน** แล้วอ่านภาษาไทยจากไฟล์ข้อมูลแทน
+- **⛔ กฎเข้มกว่าที่เคยเข้าใจ (เคส suninquiry 2026-07-31): Thai literal ห้ามอยู่ใน `.ps1` เด็ดขาด แม้เป็น string สั้นตัวเดียวในบรรทัดเดียว (ไม่ใช่แค่ `{ }` block ยาว)** — PowerShell 5.1 เดา encoding ไฟล์ `.ps1` จาก system codepage เมื่อไม่มี BOM ตรงกัน แม้ไฟล์เขียนผ่าน Write tool เป็น UTF-8 ก็พังได้เงียบๆ (ไม่ error แค่ตัวอักษรกลายเป็น `à¸‚à¹‰...`) → literal Thai (แม้สั้น) ต้องอ่านจากไฟล์ `.txt` ภายนอกเสมอ (`Get-Content -Encoding UTF8`) ไม่มีข้อยกเว้น
+  - เวลาไฟล์ข้อมูลมีแค่ 1 บรรทัด `Get-Content` คืนค่าเป็น **string เดี่ยว ไม่ใช่ array** → `(...)[0]` จะ index ตัวอักษรตัวแรกแทนบรรทัดทั้งบรรทัด (บั๊กเงียบ ได้ผลลัพธ์สั้นผิดปกติ) ใช้ `Get-Content -Raw` หรือ `@(Get-Content ...)` แทนเสมอ
+  - เขียน string สั้น 1 ตัวอักษรเข้า `.Value2` โดยไม่ตั้ง `NumberFormat="@"` ก่อน → Excel ตีความเป็นตัวเลข (เช่น "ข" กลายเป็น `3586`) ต้องตั้ง `NumberFormat="@"` ก่อนเขียนทุกครั้งที่ค่าอาจถูกตีความเป็นชนิดอื่น
 - **`Copy-Item` ไฟล์ใหญ่ แล้ว `Workbooks.Open` ในสคริปต์เดียวกัน → ค้าง** ต้องแยกคนละคำสั่ง
 - **assign array 2 มิติ `object[,]` เข้า `Range.Value2` → Excel ค้าง/OutOfMemory** ใช้เขียนทีละเซลล์หรือทีละแถว (1-D) แทน
 - **PowerShell ตัวแปรไม่แยกพิมพ์เล็ก-ใหญ่** — `$n` ทับ `$N` เคยทำให้ loop ไม่รันแต่ `ClearContents` ไปแล้ว = ไฟล์พัง
@@ -296,6 +336,12 @@ if (earlyFtList && earlyFtList.querySelectorAll('td[onclick*="setSwapActiveTab"]
 - ห้าม commit/push/restart server เอง (กฎ global) · ไม่แก้ DB จริงถ้าไม่ได้สั่ง
 - **ต้นฉบับใน `Transaction\` ห้ามแก้ทับ** — แปลงลง `new_Transaction\` เสมอ
 - ก่อนฟันธงสาเหตุใดๆ ให้ยืนยันกับ target จริง (233/137) ไม่ใช่ clone ในเครื่อง — ดู [[2026-07-21_reread-own-evidence-before-asserting]]
+
+### Post-Generate item config
+
+- Verify `wfdisplayitemdisplaytab` and `wfdisplayitemsubtab` independently after Generate.
+- Query both the spec BDNAME and the runtime `requestName`; redTools can persist item rows under the runtime name rather than the short BDNAME.
+- Do not add `wfdisplay_displayattributeconf` just to complete four config blocks. Add it only for fields the layout/requirement says must be readonly.
 # Runtime BDNAME alias — ตรวจทุกครั้งก่อนสรุปว่า readonly ผิด
 
 - `wfdisplay_displayattributeconf.BDNAME` ต้องตรงกับค่า `requestName`/`txType` ที่หน้า runtime ใช้จริง ไม่ใช่อาศัย BDNAME จาก spec หรือ workflow mapping อย่างเดียว

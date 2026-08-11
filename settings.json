@@ -1,9 +1,13 @@
 {
-  "model": "opus[1m]",
+  "model": "sonnet",
+  "effortLevel": "high",
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
   "theme": "dark",
-  "effortLevel": "high",
-  "skipWorkflowUsageWarning": true
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline-command.sh"
+  }
 }

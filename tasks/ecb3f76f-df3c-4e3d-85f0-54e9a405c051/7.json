@@ -1,0 +1,8 @@
+{
+  "id": "7",
+  "subject": "Compile-test PC-B04-0.jrxml after all edits",
+  "description": "Run JasperCompileManager (or equivalent javac/jasper compile) on PC-B04-0.jrxml to confirm clean compile after all sort_order edits",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

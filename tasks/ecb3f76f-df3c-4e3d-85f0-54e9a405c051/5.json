@@ -1,0 +1,8 @@
+{
+  "id": "5",
+  "subject": "Fix PC-B04-0.jrxml noData title caption (mirrors pageHeader)",
+  "description": "Same depname/depcode + refdocno fix as pageHeader title, applied to noData band's duplicate copy (~line 1581-1609)",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -1,0 +1,8 @@
+{
+  "id": "12",
+  "subject": "AP-A01-0/AP-B01-0 sort+filter fix batch (completed)",
+  "description": "Fixed: pr.status/vendor./branch. wrong table-alias bugs in filter jsps, movementtypecode-instead-of-branchcode bug in B01 sort CASE, added depcode/depname sort support (new departmentdepartment JOIN) + refdocno to both jrxml SQL CASE, fixed blankWhenNull null-display bug, removed method radio + hardcoded method=all, added safe default to method param. Compile-clean on both files. NOT deployed - local git only.",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

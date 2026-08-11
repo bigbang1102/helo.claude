@@ -1,0 +1,9 @@
+{
+  "id": "11",
+  "subject": "สร้าง sheet set_display (GLC)",
+  "description": "readonly ข้อมูลภายใน + extend-master ***12.ข้อมูลภายใน, เช็ค DB dual-requestname ก่อน",
+  "activeForm": "กำลังสร้าง set_display GLC",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

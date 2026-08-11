@@ -1,0 +1,8 @@
+{
+  "id": "8",
+  "subject": "Fix PC-A04-0.jrxml SQL: movementtypecode -> movcode + add refdocno",
+  "description": "SQL CASE for sort_field1/2 uses $P{sort_order1}='movementtypecode' which never matches what the UI/drilldown sends ('movcode') - display label logic already expects 'movcode'. Fix the SQL CASE to check 'movcode' instead, and add a refdocno branch, matching PC-B04-0's now-fixed pattern. Verify paren balance after edit.",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

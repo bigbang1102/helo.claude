@@ -1,0 +1,8 @@
+{
+  "id": "13",
+  "subject": "verify formula ทั้งไฟล์ BRC (adv offset=+32)",
+  "description": "เช็ค #REF!, external links, adv c31 field-subtab formula ครบทุกแถว รวม 5 item (GlItem, TransferItem, MatchsearchItem, ReceivemethodItem, PaymentmethodItem) ไม่ถูกกระทบ",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

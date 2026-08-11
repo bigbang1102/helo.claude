@@ -1,0 +1,9 @@
+{
+  "id": "8",
+  "subject": "เพิ่ม businessentity + เรียง 31 field ตาม spec GLC",
+  "description": "เพิ่ม businessentity ใหม่, วาง flow_movementtype/flow_document_category คู่กับ flow_refdoctype/flow_refdocno ใน tab2, คง Item (GLAccountItem/AttachItem) ไม่แตะ",
+  "activeForm": "กำลังเรียง field GLC",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

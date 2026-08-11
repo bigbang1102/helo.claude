@@ -1,0 +1,9 @@
+{
+  "id": "16",
+  "subject": "เรียง field suninquiry ตาม spec ลง new_Transaction",
+  "description": "copy source→new_Transaction, เรียง standard_usecase + ย้าย constrain/other/formula/adv c30,c23 ตามลำดับ spec, ตรวจ default-field ครบ 7 ตัว, ตรวจ #sk#/#user-key#/#findBy# เป็น scalar key",
+  "activeForm": "กำลังเรียง field suninquiry",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -1,0 +1,8 @@
+{
+  "id": "10",
+  "subject": "Fix filter_inbound5_listing.jsp movFt1 'IB' -> 'IB5' bug",
+  "description": "Line ~79 sets hmSdt.put(\"movFt1\",\"'IB'\") but the file's own comment (line 71-77) explicitly says it should be 'IB5' for return-goods, and sibling PC-B04-0's filter jsp already correctly uses 'IB5'. Fix the value to match the comment's stated intent and B04's pattern.",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

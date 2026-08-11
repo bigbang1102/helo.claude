@@ -1,0 +1,8 @@
+{
+  "id": "3",
+  "subject": "Fix PC-B04-0.jrxml pageHeader title caption (sortby line)",
+  "description": "Add missing depname/depcode AND refdocno branches to pageHeader's title-caption sort_order1/2 expression (~line 676-706)",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

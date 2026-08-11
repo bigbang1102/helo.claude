@@ -1,0 +1,8 @@
+{
+  "id": "13",
+  "subject": "AP-A02-0: add refdocno to sort_field1/2 SQL chain",
+  "description": "depcode already exists; add missing $P{sort_order1/2}='refdocno' branch to sort_field1/sort_field2 IF chains. Also add method param default, fix blankWhenNull on $F{txtype} (2 spots), add refdocno branch to caption Pattern B.",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

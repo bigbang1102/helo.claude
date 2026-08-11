@@ -1,0 +1,9 @@
+{
+  "id": "7",
+  "subject": "หา offset + column mapping ของ T-CO-GLTxCostCenter (GLC)",
+  "description": "ยืนยัน adv=std+36, constrain=std-1, formula=std-2, other=std และเช็คว่า adv c31 field-subtab อ้างคอลัมน์ไหนจริง (H ว่างหมดในไฟล์นี้)",
+  "activeForm": "กำลังหา offset GLC",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

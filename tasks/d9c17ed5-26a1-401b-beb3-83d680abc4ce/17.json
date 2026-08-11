@@ -1,0 +1,9 @@
+{
+  "id": "17",
+  "subject": "สร้าง set_display + verify + บันทึก casebook (SIQ)",
+  "description": "สร้าง sheet set_display 4 บล็อคถ้าจำเป็น (BDNAME=SIQ), verify marker/formula ครบ, append casebook.md",
+  "activeForm": "กำลังสร้าง set_display และ verify",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}
