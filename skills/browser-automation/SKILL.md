@@ -25,8 +25,10 @@ directory.
 | `--wait <selector>` | block until the selector appears (default: DOM ready) |
 | `--eval <js>`       | run an expression in the page, print the JSON result |
 | `--script <file>`   | drive a sequence — see **Scripting** below |
-| `--screenshot <p>`  | write a PNG (read it afterwards if you need to *see* it) |
+| `--screenshot <p>`  | write a PNG — read it afterwards to look at it |
 | `--timeout <ms>`    | navigation timeout, default 30000 |
+| `--session <id>`    | keep ONE page alive across calls — see **Sessions** below |
+| `--close`           | with `--session <id>`, tear that session's browser down |
 
 ## Driving by ref, not by selector
 
@@ -97,9 +99,20 @@ You can navigate further with `page.goto(...)`.
 
 ## Read the text before the pixels
 
-Console errors and failed requests catch most "it's broken" cases and cost
-almost nothing. A screenshot is expensive in tokens and usually only needed for
-layout questions. The report leads with the cheap signals on purpose.
+`--screenshot` writes a PNG and **you can read it** — a read of an image returns
+the picture. If it comes back as `[binary file: png …]` this host has no image
+path; say so rather than guessing at what rendered.
+
+Even so, reach for text first. It is not just cheaper — it is more precise:
+
+- `--snapshot` — every interactive element, with refs
+- `--snapshot --full` — the accessibility tree: headings, text, links
+- `--eval "…"` — ask the DOM a direct question
+- the console/network report, which catches most breakage for almost nothing
+
+A screenshot costs tens of thousands of tokens and answers "does this look
+right", which is a narrower question than it seems. Use it for layout and visual
+regressions, and use the tree for everything about structure, content and state.
 
 ## Interpreting the report
 
@@ -142,16 +155,50 @@ node <this-skill-dir>/browser.mjs http://localhost:3000 --wait "[data-testid=gri
 - **Prefer a ref over a selector.** A selector that silently matches nothing and
   an element that is genuinely absent produce the same failure, and you cannot
   tell them apart without looking. `--snapshot` first, then act on what it
-  listed. When a check still says something is missing, screenshot before
-  reporting it.
+  listed. When a check still says something is missing, use `--snapshot --full`
+  to read the tree before reporting it, and screenshot if the question is
+  genuinely visual.
 - Third-party analytics failures are filtered out; they are noise, not signal.
 
-## One run, one browser
+## One run, one browser (the default)
 
-Each invocation launches a browser, does the work, and closes it. Cookies,
-logins and page state do **not** survive to the next invocation, so anything
-needing several steps must happen inside a single `--script` run rather than
-across several calls.
+By default each invocation launches a browser, does the work, and closes it.
+Cookies, logins and page state do **not** survive to the next invocation, so a
+short sequence should happen inside a single `--script` run rather than across
+several calls. This is the right default: most QA is "load this, tell me what
+broke."
+
+## Sessions — keep one page alive across calls
+
+When you need to *think between steps* — drive a form, read the result, decide
+the next action, drive again — a single `--script` can't help, because you don't
+know step 3 until you've seen step 2. Use `--session <id>`: the browser stays
+alive between separate invocations and every call reconnects to the **same page**
+it left open.
+
+```bash
+# Step 1: open the app in a named session, set something up
+node <this-skill-dir>/browser.mjs http://localhost:3000 --session qa1 --snapshot
+
+# Step 2: NO url — act on the page the session already has open
+node <this-skill-dir>/browser.mjs --session qa1 --eval "document.querySelector('#total').innerText"
+
+# Step 3: re-navigate within the same session if you want, or keep acting
+node <this-skill-dir>/browser.mjs --session qa1 --script ./next-step.mjs
+
+# When done — always tear it down, or the browser stays running
+node <this-skill-dir>/browser.mjs --session qa1 --close
+```
+
+Rules:
+- **Omit the url** on follow-up calls to act on the current page; **pass a url**
+  to navigate the session's page somewhere new.
+- Refs from `--snapshot` still die on navigation/re-render — re-snapshot after
+  anything that changes the page, same as one-shot mode.
+- **Always `--close` when finished.** The browser is detached and outlives the
+  call by design; without `--close` it keeps running until the machine reboots.
+- Sessions are headless and use a throwaway profile per id under
+  `~/.codegpt/ab-sessions/` — never the user's real browser or cookies.
 
 ## Notes
 

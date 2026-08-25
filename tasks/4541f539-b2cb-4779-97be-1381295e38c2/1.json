@@ -1,0 +1,9 @@
+{
+  "id": "1",
+  "subject": "Migrate dispatcher form/quickerp/pc/pr/pr/E-PR-01.jrxml",
+  "description": "Add loginempcode parameter and pass it through to both vattype1/vattype2 subreport calls.",
+  "activeForm": "Migrating E-PR-01.jrxml dispatcher",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

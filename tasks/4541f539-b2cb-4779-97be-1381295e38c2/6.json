@@ -1,0 +1,9 @@
+{
+  "id": "6",
+  "subject": "Migrate form/quickerp/pc/po/po/E-PO-01.jrxml",
+  "description": "formconfigformconfig scalar-subquery columns in both UNION branches, loginempcode param, dynamic title/footer, swap 3-column static signature grid for shared form_signature.jasper.",
+  "activeForm": "Migrating E-PO-01.jrxml",
+  "status": "completed",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -2,14 +2,19 @@
 /**
  * browser-automation — load a page, report what actually happened.
  *
- * Text-first by design: console errors and failed requests catch most breakage
- * and cost almost nothing, where a screenshot is expensive and usually only
- * settles layout questions.
+ * Text-first by economy: console errors, failed requests and the accessibility
+ * tree catch most breakage for a fraction of the tokens a frame costs, and they
+ * answer questions about structure and state that a picture cannot. Screenshots
+ * ARE readable now (see core/engine/image-read.ts) — they are just the expensive
+ * instrument, kept for the questions that are actually visual.
  */
 import { createRequire } from 'node:module'
-import { readdirSync, existsSync } from 'node:fs'
+import { readdirSync, existsSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
 
 /**
  * Never hardcode the extension version directory — it is rewritten on every
@@ -45,28 +50,181 @@ function resolveChromium() {
 }
 
 const args = process.argv.slice(2)
-const url = args.find((a) => !a.startsWith('--'))
 const flag = (n) => {
   const i = args.indexOf(n)
   return i === -1 ? undefined : args[i + 1]
 }
-if (!url) {
+/**
+ * The positional url is the first bare arg — but NOT the value that belongs to a
+ * value-taking flag. Without this, `--session my-id` makes `my-id` look like the
+ * url and the tool tries to navigate to it. Boolean flags (--snapshot/--full/
+ * --close) consume no value, so their following bare arg IS the url.
+ */
+const VALUE_FLAGS = new Set([
+  '--wait',
+  '--eval',
+  '--script',
+  '--screenshot',
+  '--timeout',
+  '--session',
+])
+const url = (() => {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]
+    if (a.startsWith('--')) {
+      if (VALUE_FLAGS.has(a)) i++
+      continue
+    }
+    return a
+  }
+  return undefined
+})()
+
+/**
+ * Session mode. A one-shot launch is the right default — most QA is "load this,
+ * tell me what broke" — but a live-app loop (drive a form, think, drive more)
+ * needs the SAME page to survive between invocations, because the whole ref
+ * scheme dies on a fresh context. `--session <id>` keeps a detached chromium
+ * alive across calls; each call reconnects to it over CDP, acts on the page it
+ * left open, and exits WITHOUT killing the browser. `--close` tears it down.
+ *
+ * Why a detached chrome + CDP rather than launchServer(): launchServer ties the
+ * browser's lifetime to THIS node process, which exits after every call. We want
+ * the browser to outlive the call, so chrome is spawned as its own detached
+ * process and every invocation just connects to its debugging port.
+ */
+const sessionId = flag('--session')
+const closing = args.includes('--close')
+const sessionMode = !!sessionId
+
+const sessionDir = join(homedir(), '.codegpt', 'ab-sessions')
+const sessionFile = (id) => join(sessionDir, `${id}.json`)
+const sessionProfile = (id) => join(sessionDir, `${id}-profile`)
+
+// url is required in the classic one-shot; in session mode it is optional
+// (omit it to act on the page the session already has open).
+if (!url && !sessionMode) {
   console.error(
     'usage: browser.mjs <url> [--snapshot [--full]] [--wait sel] [--eval js]' +
-      ' [--script f] [--screenshot p] [--timeout ms]',
+      ' [--script f] [--screenshot p] [--timeout ms]\n' +
+      '       browser.mjs [url] --session <id> [ ...actions ]   # persistent page across calls\n' +
+      '       browser.mjs --session <id> --close                # tear the session down',
   )
   process.exit(2)
 }
 const timeout = Number(flag('--timeout') ?? 30000)
 
 const { chromium, root } = resolveChromium()
-const browser = await chromium.launch({
-  headless: true,
-  channel: 'chromium',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-})
-const ctx = await browser.newContext({ locale: 'en-US' })
-const page = await ctx.newPage()
+
+/** Ask the OS for a free TCP port by binding :0 and reading it back. */
+const freePort = () =>
+  new Promise((res, rej) => {
+    const srv = createServer()
+    srv.on('error', rej)
+    srv.listen(0, '127.0.0.1', () => {
+      const p = srv.address().port
+      srv.close(() => res(p))
+    })
+  })
+
+/** Is a chrome DevTools endpoint answering on this port? */
+const cdpReachable = async (port) => {
+  try {
+    const c = new AbortController()
+    const t = setTimeout(() => c.abort(), 800)
+    const r = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: c.signal })
+    clearTimeout(t)
+    return r.ok
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Connect to the session's browser, launching a fresh detached chrome the first
+ * time (or if the recorded one is gone). Returns a connected Browser plus the
+ * page to act on — the one the session left open, or a new blank one.
+ */
+async function acquireSession(id) {
+  mkdirSync(sessionDir, { recursive: true })
+  let meta = null
+  try {
+    meta = JSON.parse(readFileSync(sessionFile(id), 'utf8'))
+  } catch {}
+
+  if (!meta || !(await cdpReachable(meta.port))) {
+    // Stale or first run — spawn a new detached chrome that outlives us.
+    const port = await freePort()
+    const child = spawn(
+      chromium.executablePath(),
+      [
+        `--remote-debugging-port=${port}`,
+        `--user-data-dir=${sessionProfile(id)}`,
+        '--no-sandbox',
+        '--disable-dev-shm-usage',
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--headless=new',
+        'about:blank',
+      ],
+      { detached: true, stdio: 'ignore' },
+    )
+    child.unref()
+    meta = { port, pid: child.pid, id }
+    // Wait for the debugging port to come up before we try to connect.
+    const start = Date.now()
+    while (Date.now() - start < 10000) {
+      if (await cdpReachable(port)) break
+      await new Promise((r) => setTimeout(r, 100))
+    }
+    writeFileSync(sessionFile(id), JSON.stringify(meta))
+  }
+
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${meta.port}`)
+  const context = browser.contexts()[0] ?? (await browser.newContext({ locale: 'en-US' }))
+  const page = context.pages().find((p) => !p.isClosed()) ?? (await context.newPage())
+  return { browser, page, meta }
+}
+
+// --close: kill the detached chrome and forget the session. No page work.
+if (sessionMode && closing) {
+  let meta = null
+  try {
+    meta = JSON.parse(readFileSync(sessionFile(sessionId), 'utf8'))
+  } catch {}
+  // Kill the process GROUP, not the pid. chrome's launcher process exec's/exits
+  // right after startup, so meta.pid is usually already gone while the real
+  // browser lives on — but because we spawned detached, the browser is in the
+  // group led by meta.pid, so -pid reaches it. SIGKILL follows as a backstop.
+  if (meta?.pid) {
+    try { process.kill(-meta.pid, 'SIGTERM') } catch {}
+    try { process.kill(meta.pid, 'SIGTERM') } catch {}
+    const t = setTimeout(() => {
+      try { process.kill(-meta.pid, 'SIGKILL') } catch {}
+    }, 1500)
+    if (typeof t.unref === 'function') t.unref()
+  }
+  try {
+    rmSync(sessionFile(sessionId), { force: true })
+  } catch {}
+  console.log(`session    ${sessionId}  closed${meta?.pid ? ` (pgid ${meta.pid})` : ''}`)
+  // Give SIGTERM a moment to land before we exit (the SIGKILL timer is unref'd).
+  await new Promise((r) => setTimeout(r, 300))
+  process.exit(0)
+}
+
+let browser, ctx, page
+if (sessionMode) {
+  ;({ browser, page } = await acquireSession(sessionId))
+} else {
+  browser = await chromium.launch({
+    headless: true,
+    channel: 'chromium',
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  })
+  ctx = await browser.newContext({ locale: 'en-US' })
+  page = await ctx.newPage()
+}
 
 const consoleMsgs = []
 const failures = []
@@ -95,8 +253,12 @@ const t0 = Date.now()
 let status = 0
 let navError = null
 try {
-  const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout })
-  status = resp?.status() ?? 0
+  // In session mode the url is optional: without it, act on whatever page the
+  // session already has open instead of navigating.
+  if (url) {
+    const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout })
+    status = resp?.status() ?? 0
+  }
   const wait = flag('--wait')
   if (wait) await page.waitForSelector(wait, { timeout })
   /**
@@ -258,7 +420,14 @@ let scriptResult
 const scriptPath = flag('--script')
 if (scriptPath) {
   try {
-    const mod = await import(scriptPath.startsWith('/') ? scriptPath : `${process.cwd()}/${scriptPath}`)
+    // Resolve to an absolute path, then to a file:// URL. A bare path handed
+    // to import() is parsed as a URL, so a Windows absolute path like
+    // `c:\qa\test.mjs` fails with ERR_UNSUPPORTED_ESM_URL_SCHEME ("Received
+    // protocol 'c:'") — the old `startsWith('/')` test never recognised it as
+    // absolute either, so it was also wrongly prefixed with cwd. Field-hit
+    // 2026-08-16 (Zone A s15, gpt-5.6-luna on Windows): two failed attempts
+    // before the model gave up on --script and fell back to --eval.
+    const mod = await import(pathToFileURL(resolve(scriptPath)).href)
     /**
      * Second argument: ref-based helpers. `page` stays first and unchanged, so
      * every script written before these existed keeps working.
@@ -304,12 +473,21 @@ console.log(`patchright ${root}`)
 if (info.head) console.log(`text       ${info.head}`)
 if (expr) console.log(`eval       ${JSON.stringify(evalResult)}`)
 if (scriptPath) console.log(`script     ${JSON.stringify(scriptResult, null, 1)}`)
-if (shot) console.log(`screenshot ${shot}`)
+if (shot) console.log(`screenshot ${shot}  (read this file to look at it)`)
 if (snapshotOut !== undefined) console.log(`\nsnapshot:\n${snapshotOut}`)
 console.log(`\nconsole errors/warnings (${consoleMsgs.length}):`)
 for (const m of consoleMsgs.slice(0, 15)) console.log(`  ${m}`)
 console.log(`\nrequests failed (${failures.length}):`)
 for (const f of [...new Set(failures)].slice(0, 15)) console.log(`  ${f}`)
 
-await browser.close()
+if (sessionMode) {
+  // Leave the detached chrome running for the next call. Dropping our CDP client
+  // (by exiting) does NOT kill it — chrome is its own detached process, not a
+  // child of ours. Flush the last write first so nothing is lost on exit, since
+  // the live websocket would otherwise keep the event loop from ending on its own.
+  await new Promise((r) => process.stdout.write('\n', r))
+  process.exit(0)
+} else {
+  await browser.close()
+}
 process.exit(navError ? 1 : 0)
