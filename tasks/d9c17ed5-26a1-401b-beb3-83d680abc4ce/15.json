@@ -1,9 +1,0 @@
-{
-  "id": "15",
-  "subject": "อ่าน spec ERP_suninquiry_v1.xlsx + source suninquiry.xls",
-  "description": "เปิด spec xlsx อ่าน layout เต็ม (tab/subtab/field/default-field) และเปิด source .xls เช็ค offset โครงสร้าง (standard_usecase/advance_usecase/constrain/other/formula)",
-  "activeForm": "กำลังอ่าน spec และ source ของ suninquiry",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

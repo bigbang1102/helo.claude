@@ -1,9 +1,0 @@
-{
-  "id": "9",
-  "subject": "ตั้ง default-field 7 ตัวให้ครบ (GLC)",
-  "description": "document_category รับ TXDATE,REFDOCNO,REFDOCDATE,TXNO,STATUS · totalcr รับ REMARK · parent_refdocno รับ TXTYPE",
-  "activeForm": "กำลังตั้ง default-field GLC",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

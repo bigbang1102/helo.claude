@@ -1,8 +1,0 @@
-{
-  "id": "12",
-  "subject": "เพิ่ม businessentity + เรียง master fields ตาม spec BRC",
-  "description": "Copy source → new_Transaction, เพิ่ม businessentity เป็น field ใหม่แถวแรก, จัดกลุ่ม field_subtab \"ประเภทรายการ\" (businessentity,code,name,usagestatus) ตั้ง default-field usagestatus = :SUFFIX:STATUS,:SUFFIX:TXTYPE, ย้าย description ตามหลัง, คง Field Search QP/QR/APM/ARM subtabs เดิม",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

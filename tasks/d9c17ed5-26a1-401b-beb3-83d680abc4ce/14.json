@@ -1,8 +1,0 @@
-{
-  "id": "14",
-  "subject": "สร้าง sheet set_display BRC (BDNAME=BRC, 4 บล็อคครบ)",
-  "description": "wfdisplayitemdisplaytab (5 items) + wfdisplayitemsubtab (field list ต่อ item, เติม Code ให้ field ประเภท Reference) + wfdisplay_displayattributeconf (readonly system fields: createtime,createbyCode,user_owner,role_owner,user_destination,role_destination) + wfdisplay_displayoptionconf (ถ้ามี extend-master จาก spec — เอกสารนี้ไม่มี *** ใน spec จึงน่าจะไม่ต้องมีบล็อคนี้ ต้อง verify)",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

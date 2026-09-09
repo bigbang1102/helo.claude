@@ -1,9 +1,0 @@
-{
-  "id": "10",
-  "subject": "verify formula ทั้งไฟล์ GLC",
-  "description": "เช็ค #REF! ไม่เพิ่ม, external link, Item block ไม่ถูกแตะ, field ครบ",
-  "activeForm": "กำลัง verify GLC",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}
