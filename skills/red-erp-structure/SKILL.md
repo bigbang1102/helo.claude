@@ -1,0 +1,89 @@
+---
+name: red-erp-structure
+description: แผนที่โครงสร้างระบบ red ERP เดิมทั้งระบบ (ทุกโมดูล ทุกเอกสาร ทุก flow ทุกรายงาน) สำรวจจาก UAT 233 + DB red2 เมื่อ 2026-12-18 — ใช้เป็นต้นแบบออกแบบ ERP ตัวใหม่ หรือเมื่อต้องรู้ว่าเอกสาร X มาจากไหน/ไปไหน อยู่โมดูลไหน ตารางอะไร สถานะอะไร ใครอนุมัติ. Trigger: /red-erp-structure, 'โครงสร้าง ERP', 'flow ERP', 'ERP ใหม่', 'ระบบเดิมทำอะไรได้บ้าง', 'มีโมดูลอะไรบ้าง', 'เอกสารนี้สร้างจากอะไร', 'business process', 'BP GEN_', 'workflow red', 'P2P', 'O2C', 'PR PO IB AP PV', 'SO OB AR STX RV', 'documenttype', 'ตารางของเอกสาร'. งานแก้รายงาน/ฟอร์ม/excel gen ใช้ /awaken-report, /awaken-form, /awaken-excelgen แทน
+---
+
+# red ERP — แผนที่โครงสร้างระบบเดิม (สำหรับสร้าง ERP ใหม่)
+
+ข้อมูลทั้งหมดสกัดจากของจริง (อ่านอย่างเดียว) วันที่ **2026-12-18**:
+- workflow config บน UAT 233 `E:\redr2_uat\wildfly-30.0.0.Final\standalone\deployments\redjaka.ear\conf\red\workflow` (7,265 ไฟล์)
+- DB `red2` (192.168.24.137 — DB ที่ 233 ใช้) ตาราง `usermenu`, `userrole`, information_schema
+- โค้ด `redjaka.ear` (jar/JSP) ใน `C:\git\new-template\...\redjaka.ear` + 233
+
+ถ้าระบบเดิมถูกแก้หลังวันที่นี้ ข้อมูลอาจเก่า — สร้างใหม่ได้ด้วย `scripts/` (ดู `scripts/README.md`)
+
+## เริ่มอ่านตรงไหน
+
+| อยากรู้ | เปิดไฟล์ |
+|---|---|
+| ระบบสร้างด้วยอะไร โครงไฟล์/ตาราง workflow/posting/สิทธิ์ | `references/00-architecture.md` |
+| เอกสารวิ่งข้ามโมดูลยังไง (P2P, O2C, ภาษี, สินทรัพย์, ทอง, CRM) | `references/01-end-to-end-flows.md` |
+| รายละเอียดทีละโมดูล (master, เอกสาร, flow, การลงบัญชี, รายงาน, ข้อเสนอสำหรับระบบใหม่) | `references/modules/*.md` (ตารางด้านล่าง) |
+| เอกสารทุกชนิด 642 ตัว + ตาราง DB + รหัสย่อย + จำนวนแถว UAT | `references/data/document-types.md` |
+| ทุก BP 339 ตัว ทีละ flow (สถานะ, action, EJB) | `references/data/business-processes.md` (ใหญ่ — ใช้ Grep `### <BP>`) |
+| BP ไหนส่งเอกสารให้ BP ไหน | `references/data/process-graph.md` |
+| BP ตัวนี้อธิบายอยู่ไฟล์โมดูลไหน (ครบ 339 ตัว) | `references/data/bp-index.md` |
+| เมนู Master/Transaction ทั้งต้นไม้ | `references/data/menu-master-transaction.md` |
+| หน้าจอทุกตัวในเมนูทุก role + หน้าเครื่องมือ/admin | `references/data/screens-and-menu-pages.md` |
+| รายงานทุกตัว (1,644 path) / เมนูรายงานมาตรฐาน | `references/data/reports-catalog.md`, `references/data/menu-reports-standard.md` |
+
+## โมดูลทั้งหมด
+
+| โมดูล | ไฟล์ | ขอบเขต |
+|---|---|---|
+| PC จัดซื้อ | `modules/PC-purchasing.md` | PR, PRI (PIA–PIE), PO, Contract, RFQ, IB/IB5 ใบรับ/คืนสินค้า, ผู้ขาย/กลุ่มจัดซื้อ/source list/market price |
+| MM คลังและต้นทุน | `modules/MM-inventory.md` | GR, GI, AJ, Pricechange, TSR/TSO, Reservestock, ตรวจนับ, Periodend, ต้นทุนเฉลี่ย/มาตรฐาน, WIP, MRP, serial/batch |
+| SD ขาย | `modules/SD-sales.md` | QT, SO, OB/OB5, RepairOrder, SOP, ราคา/เงื่อนไข/โปรโมชั่น/สมาชิก/rebate, วงเงิน |
+| POS ขายหน้าร้าน | `modules/POS-retail.md` | POS IB/OB, ใบกำกับอย่างย่อ, ปิดสิ้นวัน, terminal |
+| FI การเงิน | `modules/FI-ap-ar-payment.md` | AP1–AP7, AR1–AR7, PV, RV, PMR, CLR, PTX, STX, WHT, เช็ค/medium, ปรับปรุงหนี้, settlement, dunning |
+| AC บัญชี/ภาษี/ปิดงวด | `modules/AC-gl-tax-closing.md` | GL, ผังบัญชี, รูปแบบลงบัญชี, special ledger, IX/OX/VF/WF, งบการเงิน, period lock/end |
+| CO ต้นทุน/งบ/ธนาคาร | `modules/CO-cost-budget-bank.md` | cost/profit center, budget, QP/QR, bank statement/reconcile, โอนเงิน, ปันส่วน |
+| AS สินทรัพย์ | `modules/AS-assets.md` | รับ/ขาย/โอน/ตัดจำหน่าย/ซ่อม/ตรวจนับ/ค่าเสื่อม |
+| GOLD ธุรกิจทอง | `modules/GOLD-gold-business.md` | POS ทอง, ขายฝาก, ออมทอง, ผ่อน, ราคาทอง, GoldTrade/MatchOrder/Netting/Margin/KYC (GGW, GOLDX) |
+| CRM สินเชื่อ/อสังหา | `modules/CRM-loan-property.md` | lead/prospect/contact, SUN loan 11 ขั้น, สัญญาต่างๆ, PDPA, campaign |
+| Project/Job/Helpdesk/PM | `modules/PROJECT-job-helpdesk-pm.md` | โปรเจค/งาน, job*, helpdesk, ซ่อมบำรุง |
+| HR / Payroll / เวลา | `modules/HR-payroll-time.md` | พนักงาน, ลา/OT/กะ/เวลา, เงินเดือน, อบรม, KPI, ประเมิน |
+| CR Master กลาง + Admin | `modules/CR-master-admin.md` | คู่ค้า, สินค้า, องค์กร (สาขา/คลัง/BU), ปีบัญชี, system parameter, ผู้ใช้/role/เมนู, upload/migrate, API |
+
+## แนวคิดหลักที่ต้องเข้าใจก่อน (สรุปจาก 00-architecture)
+
+1. **ทุกอย่างคือเอกสาร** (documenttype) แบ่ง `master` / `transaction` / `backend`(posting) — ตารางหัว `<doc><doc>` + ตาราง item `<doc><doc><item>` FK `<DOC>ID`
+2. **รหัสย่อย (variant)** เช่น AP1–AP7, IB/IB5, OB/OB5 = เอกสารชนิดเดียวกันต่างวัตถุประสงค์/flow (`businessdocumentextend`)
+3. **Business Process (BP)** = ลำดับ flow ของเอกสาร: newFrom → update → confirm → approve → waitstate … และ BP หนึ่ง "รับ" เอกสารจาก BP อื่นผ่าน `src=<Doc>(<state>)@<BP>` → นี่คือเส้นทาง flow ของทั้งระบบ
+4. **สถานะมาตรฐาน** new, wait/wait1/wait2, approvestate, active/active1..n, success, cancel (+ suffix ตาม flow)
+5. **Posting** แยกเป็นเอกสาร backend (`Postgltx`, `Poststock`, `Post*subledger` ฯลฯ) ขับด้วย master `Glprocessformat`/`Movementtype`
+6. **เมนู/สิทธิ์** ใน DB (`usermenu` ต้นไม้ต่อ role + `wfbprolelist`/`wfxmlsecurity` สิทธิ์ต่อ flow) — UI: Dashboard / Master / Transaction / Report / Release / myWorks
+7. **รายงาน** JasperReports ใน `reportdefault/<MOD>/<X>/<NN>/<N>/` code `<MOD>-<X><NN>-<N>` + metadata drilldown/excel ในตาราง `wfdrilldownreport`/`wfdownloadexcel`
+8. **namespace ลูกค้า** (standard, ngt, ep/NGG, sun, cien, hpt, ttn, goldgateway, malinda, maedam) — ระบบเดียวแต่มีเมนู/รายงาน/flow เฉพาะลูกค้าปนอยู่ ต้องแยก core ออกจาก customization ตอนออกแบบใหม่
+
+## วิธีใช้ตอบคำถาม / ออกแบบระบบใหม่
+
+- ถาม "เอกสาร X ทำอะไร มาจากไหน ไปไหน": Grep `data/document-types.md` หา X → Grep `data/process-graph.md` หา X → เปิด module ที่เกี่ยวข้อง
+- ถาม "ขั้นตอนอนุมัติของ X": Grep `### <BP>` ใน `data/business-processes.md` ดู flow ที่ `act=approve` / `approvestate`
+- ต้องการ field จริงของเอกสาร: อ่าน XML ต้นฉบับ `documenttype/<doc>/<Doc>.xml` (บน 233 หรือสำเนาที่ดึงมา) หรือ `SHOW COLUMNS FROM <table>` ผ่าน `scripts/QueryRed.java`
+- ต้องการรู้ว่า field ถูก copy จากเอกสารต้นทางยังไง: `predefinemapping/*.xml`
+- ระบุเสมอว่าข้อมูลมาจากวันที่สำรวจ และแยก "เห็นในไฟล์/DB จริง" กับ "อนุมาน"
+- จำนวนแถว (rows) มาจาก UAT ไม่ใช่ production — 0 แถวไม่ได้แปลว่าลูกค้าไม่ใช้
+
+## กติกาความปลอดภัย (ใช้ร่วมกับ skill red-erp-environment)
+
+- สำรวจได้เฉพาะอ่าน: SELECT/SHOW, อ่านไฟล์, `scp` ดึงมาที่ scratchpad — ห้ามเขียน DB/ไฟล์บน 233 ถ้า user ไม่สั่ง
+- รหัส DB อยู่ใน environment.md ส่วนตัว ห้ามใส่ใน skill/สคริปต์/ผลลัพธ์
+- ห้าม start/restart WildFly เอง
+
+## สร้างข้อมูลใหม่ (สรุป — รายละเอียด `scripts/README.md`)
+
+1. `scp -r red233:E:/redr2_uat/wildfly-30.0.0.Final/standalone/deployments/redjaka.ear/conf/red/workflow <scratch>/erp233/`
+2. รัน SQL ใน `scripts/queries.sql` ด้วย `scripts/QueryRed.java` (env `RED_DB_URL/USER/PASS`)
+3. `perl scripts/bp_flows.pl <workflow>/businessprocess > bp_flows.txt`; edges: `perl -CSD -ne 'if(/^== (\S+)/){$bp=$1;next} if(/src=([^|]*)/){my $s=$1; while($s=~/([\w.-]+)\(([^)]*)\)@([\w.-]+)/g){$e{"$3 --[$1:$2]--> $bp"}++}} END{print "$_\n" for sort keys %e}' bp_flows.txt` แล้วยุบเป็น `A -> B (DOC)` = `bp_graph.txt`
+4. `perl scripts/doctypes.pl <workflow>/documenttype > doctypes.tsv`; variants จาก `businessdocumentextend` (ดึง `<business-documents type=…>` + ทุก `<business-document name=…>`) = `bd_variants.tsv`
+5. `perl scripts/menu_tree.pl s6.out 285 > tree_285.md` / `5 > tree_5.md`
+6. `perl scripts/build_catalogs.pl <dir> <skill>` และ `perl scripts/build_bp_and_menu.pl <dir> <skill>`
+7. ไฟล์ modules/*.md เขียนด้วยมือ (สรุปจาก data) — ถ้า data เปลี่ยนมาก ต้องทบทวนด้วย
+
+## สถานะความครบ (ตรวจ 2026-12-18)
+
+- เอกสาร master+transaction 600 ชนิด: ถูกอธิบายในไฟล์ modules ทุกตัว (13 ตัว — Centercontactinter2–5, Suninterloan2–11 — ถูกอธิบายเป็นช่วง ไม่ได้แยกทีละตัว)
+- BP 339 ตัว: ทุกตัวอยู่ใน `data/bp-index.md` พร้อมไฟล์โมดูล; 283 ตัวถูกระบุชื่อตรงในไฟล์โมดูล อีก 56 ตัวเป็น variant (`_NEW`, `_2level`, `_Deposit`, `CLT_0xx`) ที่ไฟล์โมดูลอธิบายแบบกลุ่ม — ดู flow จริงที่ `data/business-processes.md`
+- BP 4 ตัวบน 233 เป็นไฟล์ว่าง (name="null", ไม่มี flow): `AA_001_CreateAssets`, `AA_002_transferAssets`, `GEN_IB_TO_PRC`, `GEN_MM_001_GR` — สำเนาใน checkout local ยังมี flow อยู่ (233 ≠ local)
+- ไฟล์ modules ส่วนใหญ่เขียนโดย sub-agent จากข้อมูลชุดนี้; `CR-master-admin.md` เขียนจากแคตตาล็อก/เมนู/ชื่อตารางเป็นหลัก (ยังไม่ลง field-level) — แต่ละไฟล์มีหัวข้อ "ช่องว่าง/ยังไม่ยืนยัน" ท้ายไฟล์
