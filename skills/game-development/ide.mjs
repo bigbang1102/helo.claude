@@ -36,12 +36,12 @@ const PORT_HI = 54500
 const cacheFile = () =>
   join(process.env.CODEGPT_HOME || join(homedir(), '.codegpt'), 'game-sessions', '.driver-port')
 
-const req = async (port, path, body) => {
+const req = async (port, path, body, ms = 1500) => {
   const res = await fetch(`http://127.0.0.1:${port}${path}`, {
     method: body ? 'POST' : 'GET',
     headers: body ? { 'content-type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(1500),
+    signal: AbortSignal.timeout(ms),
   })
   const text = await res.text()
   return { ok: res.ok, status: res.status, text }
@@ -65,6 +65,13 @@ async function discover({ quiet = false } = {}) {
       try { root = (await req(p, '/rootPath')).text.replace(/^"|"$/g, '').trim() } catch {}
       return { port: p, version: v.text.replace(/^"|"$/g, '').trim(), root }
     } catch { return null }
+  }
+
+  // --port: talk to that driver only (tests, or a user who knows which window they mean).
+  if (flag('--port')) {
+    const hit = await tryPort(Number(flag('--port')))
+    if (!hit && !quiet) console.error(`No CodeGPT editor driver answered on 127.0.0.1:${flag('--port')}. Nothing was shown to the user.`)
+    return hit
   }
 
   // Cached port first — a hit turns a 90-port scan into one request.
@@ -182,6 +189,35 @@ img{max-width:100%;max-height:100%;image-rendering:pixelated}</style>
     : `panel did not load the frame within ${Number(flag('--hold', 8000))}ms — it is at ${img}`)
 }
 
+/**
+ * Open the game (or web app) you are building in a browser tab beside the editor, so the user can watch and play it
+ * while you work. Asking again reloads that same tab instead of opening another. The extension remembers the address
+ * for this folder, so after the user closes the tab the game's item in the status bar brings it back. --emoji: one
+ * emoji for the game, shown as that item's icon.
+ */
+async function cmdPreview() {
+  const emoji = flag('--emoji')
+  let target = rest.find((a) => a !== emoji)
+  if (!target) { console.error('ide.mjs preview <url | port> [--emoji 🦊]'); process.exit(1) }
+  if (/^\d{2,5}$/.test(target)) target = `http://127.0.0.1:${target}/`
+  else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(target)) target = `http://${target}`
+  // Only open what answers (any HTTP status counts): a tab on a dead server is a blank page for the user to puzzle over.
+  try { await fetch(target, { signal: AbortSignal.timeout(3000) }) } catch {
+    console.log(`nothing answers at ${target} yet. Start the server, then preview again.`)
+    process.exit(1)
+  }
+  const d = await discover()
+  if (!d) { console.log(`no editor to open it in. The game is at ${target}`); process.exit(1) }
+  // Opening the tab can take a few seconds the first time (the browser view loads, a remote window forwards the port).
+  const r = await req(d.port, '/openPreview', { url: target, focus: has('--focus'), ...(emoji ? { emoji } : {}) }, 10000)
+  if (r.status === 404) { console.log(`this CodeGPT version cannot open a preview tab. Tell the user the game is at ${target}`); process.exit(1) }
+  let body = {}
+  try { body = JSON.parse(r.text) } catch {}
+  if (!r.ok || body.ok === false) { console.log(`preview refused: ${body.error ?? `${r.status} ${r.text.slice(0, 120)}`}`); process.exit(1) }
+  const note = body.emojiIgnored ? ` (--emoji ignored: pass a single emoji such as 🦊)` : ''
+  console.log(`showing ${body.url ?? target} in a tab beside the editor${note}. Preview again to reload it; a closed tab comes back from the game's item in the status bar.`)
+}
+
 /** Drop a text report into an untitled editor — better than a wall of terminal. */
 async function cmdReport() {
   const text = rest.join(' ') || readFileSync(0, 'utf8')
@@ -206,6 +242,7 @@ function help() {
   ide.mjs port                    find the editor driver
   ide.mjs open <file>[:line]      open + reveal a line in the editor
   ide.mjs show <image.png>        display an image in a panel beside the editor
+  ide.mjs preview <url|port> [--emoji 🦊]  the running game / web app in a tab beside the editor
   ide.mjs report "<text>"         open text in a new untitled editor
   ide.mjs say "<message>"         notification toast
 
@@ -214,5 +251,5 @@ yourself, just read the file. If no driver answers (JetBrains, Visual Studio, or
 a plain terminal) each command says so and does nothing.`)
 }
 
-const CMDS = { port: cmdPort, open: cmdOpen, show: cmdShow, report: cmdReport, say: cmdSay, help }
+const CMDS = { port: cmdPort, open: cmdOpen, show: cmdShow, preview: cmdPreview, report: cmdReport, say: cmdSay, help }
 await (CMDS[cmd] ?? help)()

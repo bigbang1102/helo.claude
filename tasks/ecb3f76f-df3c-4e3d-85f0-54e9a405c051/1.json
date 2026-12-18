@@ -1,8 +1,0 @@
-{
-  "id": "1",
-  "subject": "Add refdocno to PC-B04-0.jrxml sort_field1 group-header label",
-  "description": "Add refdocno branch to the group-header sort_field1 display label expression (~line 428-446) and depname/depcode (currently missing there too)",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

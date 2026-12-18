@@ -25,3 +25,18 @@ plugins/marketplaces/
 # Stray duplicate clone-inside-clone from initial setup mistake (July 15) — pending deletion,
 # blocked by a file lock from another running claude.exe window
 skilk-claude/
+
+# Added 2026-12-18 — regenerable / app-managed junk (not authored knowledge)
+# Plugin/skill versions the app moves to trash on update, and synced copies from the org/marketplace
+plugins/.trash/
+skills/.trash/
+plugins/synced/
+skills/synced/
+plugins/store/
+plugins/plugin-directory-cache-v2.json
+plugins/.last_inuse_sweep
+# Per-machine app state/identifiers, pasted uploads, one-off backups
+.claude.json
+uploads/
+state/
+CLAUDE.md.bak*

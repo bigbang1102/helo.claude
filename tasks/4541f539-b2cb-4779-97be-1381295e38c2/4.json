@@ -1,9 +1,0 @@
-{
-  "id": "4",
-  "subject": "Compile-check all 3 E-PR-01 quickerp files",
-  "description": "Run local Compile.java against baseline originals and new quickerp copies, confirm only known red.kernel.util errors, no new syntax errors.",
-  "activeForm": "Compile-checking E-PR-01 quickerp files",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

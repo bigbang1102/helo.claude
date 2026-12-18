@@ -1,9 +1,0 @@
-{
-  "id": "2",
-  "subject": "Migrate form/quickerp/pc/pr/pr/E-PR-01-vattype1.jrxml",
-  "description": "Copy from original, add formconfigformconfig join, loginempcode param, dynamic title/footer, swap static signature block for shared form_signature.jasper subreport.",
-  "activeForm": "Migrating E-PR-01-vattype1.jrxml",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

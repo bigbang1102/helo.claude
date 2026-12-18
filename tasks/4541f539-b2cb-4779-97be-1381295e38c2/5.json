@@ -1,9 +1,0 @@
-{
-  "id": "5",
-  "subject": "Register Q-PR-01 in DB (wfmanageprintform + formconfigformconfig)",
-  "description": "Insert Q-PR-01 rows cloned from E-PR-01 source row, formpath pointing at quickerp dispatcher jasper, default signature labels for PR document.",
-  "activeForm": "Registering Q-PR-01 in DB",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

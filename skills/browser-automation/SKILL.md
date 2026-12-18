@@ -1,6 +1,6 @@
 ---
 name: browser-automation
-description: "Load a web page in a headless browser and report what actually happened — console errors, failed network requests, page title, and optional DOM assertions or a screenshot. Use to verify your own web work instead of asking the user to look at the screen. Triggers on: check the page, does it render, verify the UI, QA the app, is it broken, console errors, did my change work."
+description: "Load a web page in a headless browser and check what actually rendered — console errors, failed network requests, the DOM, and a screenshot you look at. Use it to verify your own web work before you say it is done, instead of asking the user to look at the screen. Triggers on: check the page, does it render, verify the UI, QA the app, is it broken, console errors, did my change work."
 allowed-tools: Bash(node *skills/browser-automation/browser.mjs:*)
 ---
 
@@ -97,22 +97,41 @@ export default async function run(page, ui) {
 Navigation to the URL argument has already happened before your function runs.
 You can navigate further with `page.goto(...)`.
 
-## Read the text before the pixels
+**The page's own variables are visible.** In a script, `page.evaluate`,
+`evaluateHandle`, `$$eval` and the locator versions run in the page itself, so
+`window.game` or any global the page defines can be read and called:
 
-`--screenshot` writes a PNG and **you can read it** — a read of an image returns
-the picture. If it comes back as `[binary file: png …]` this host has no image
-path; say so rather than guessing at what rendered.
+```js
+const state = await page.evaluate(() => window.game.state())
+```
 
-Even so, reach for text first. It is not just cheaper — it is more precise:
+`--eval` does the same. Return plain data: a function or a DOM node comes back
+as `undefined`, so call `state()` rather than returning `state`.
+
+**Holding keys and moving over time.** `page.keyboard.down('ArrowRight')`, then
+`page.waitForTimeout(600)`, then `page.keyboard.up('ArrowRight')` holds a key the
+way a player does; `press` only taps it. To see motion, take several
+`page.screenshot({ path })` calls a few hundred ms apart and read them in order.
+
+## Text for structure, a screenshot for anything visual
+
+Use the text reports for structure, content and state:
 
 - `--snapshot` — every interactive element, with refs
 - `--snapshot --full` — the accessibility tree: headings, text, links
 - `--eval "…"` — ask the DOM a direct question
 - the console/network report, which catches most breakage for almost nothing
 
-A screenshot costs tens of thousands of tokens and answers "does this look
-right", which is a narrower question than it seems. Use it for layout and visual
-regressions, and use the tree for everything about structure, content and state.
+For anything visual — a page you built or restyled, a layout, a chart, a game
+screen — take a screenshot and read it before you say the work is done.
+`--screenshot` writes a PNG and **you can read it**: a read of an image returns
+the picture. Check it for overlapping or clipped text, broken images and blank
+regions, and for whether it matches what was asked, and say what you saw.
+
+If the read comes back as `[binary file: png …]`, you cannot see images here:
+say so, and verify with `--snapshot --full` and `--eval` instead of guessing at
+what rendered. One screenshot per visual change is enough; you do not need one
+per step.
 
 ## Interpreting the report
 
@@ -158,6 +177,9 @@ node <this-skill-dir>/browser.mjs http://localhost:3000 --wait "[data-testid=gri
   listed. When a check still says something is missing, use `--snapshot --full`
   to read the tree before reporting it, and screenshot if the question is
   genuinely visual.
+- **An evaluate that returns `undefined` usually returned something that cannot
+  be copied out of the page**, such as a function (`window.game.state` instead
+  of `window.game.state()`) or a DOM node. Return plain data.
 - Third-party analytics failures are filtered out; they are noise, not signal.
 
 ## One run, one browser (the default)
@@ -202,7 +224,11 @@ Rules:
 
 ## Notes
 
-- Resolves `patchright` from an installed CodeGPT extension, then a dev
-  checkout, then a global copy — so it normally needs no install of its own. If
-  none is found it says what it looked for.
-- Headless. It never touches the user's real browser profile or cookies.
+- Resolves `patchright` from wherever CodeGPT is installed (any editor), so it
+  normally needs no install of its own. If none is found it says what it looked for.
+- Drives the Chromium build patchright pins when it is installed, otherwise a
+  Chrome, Edge, Chromium or Brave already on the machine; the report's `browser`
+  line says which. **Do not download a browser yourself** when one of those exists —
+  the fallback already covers it. Set `CODEGPT_BROWSER_PATH` to choose one.
+- Headless. It never touches the user's real browser profile or cookies, even when
+  it borrows the installed browser: every run gets its own temporary profile.

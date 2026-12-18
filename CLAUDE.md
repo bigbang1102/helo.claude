@@ -44,7 +44,7 @@ ln -s /path/to/project ~/oracle/ψ/incubate/OWNER/REPO/origin
 
 | Oracle | Team | Tool | Project | Hub |
 |--------|------|------|---------|-----|
-| ตู่ | - | Claude Code | red-erp-wildfly, wildfly2, new-template | `~/oracle/ψ/` (flat, ไม่ใช้ incubate) |
+| ตู่ | - | Claude Code | red-erp-wildfly, wildfly2, new-template, GoldX-Mobile | `~/oracle/ψ/` (flat, ไม่ใช้ incubate) |
 
 ## Projects
 
@@ -53,6 +53,8 @@ ln -s /path/to/project ~/oracle/ψ/incubate/OWNER/REPO/origin
 | red-erp-wildfly | C:/git/red-erp-wildfly | ψ/memory/resonance/ (ตู่ Oracle, flat ใน ~/oracle/ψ/ ไม่แยก incubate) — WildFly server distro (bin/domain/standalone) |
 | wildfly2 | C:/git/wildfly2 | ψ/memory/resonance/ (ตู่ Oracle, flat ใน ~/oracle/ψ/ ไม่แยก incubate) — source code เว็บแอป ERP/POS (JSP) |
 | new-template (red.war) | C:/git/new-template/wildfly-30.0.0.Final/standalone/deployments/redjaka.ear/red.war | ψ/memory/resonance/ (ตู่ Oracle, flat ใน ~/oracle/ψ/ ไม่แยก incubate) — exploded WAR ใน redjaka.ear บน WildFly 30 template ใหม่ (GitLab: erp-wildfly/red.war) |
+| GoldX-Mobile | C:/git/GoldX-Mobile (+ shared package C:/git/gold_x_core, sibling repo) | ψ/memory/ (flat, ไม่แยก incubate) — แอป Flutter/GetX (gold trading/saving) คนละระบบกับ red ERP ทั้งหมด; มี skill เฉพาะ `/awaken-goldx` (`~/.claude/skills/awaken-goldx/`) สะสม playbook+casebook แยกต่างหาก |
+| roblox_spike | C:/git/roblox_spike | ψ/incubate/bigbang1102/roblox_spike/ (retrospectives, learnings; `origin` = junction ไป repo) — เกม Roblox (Rojo + Luau) วอลเลย์บอลอนิเมะมุมข้าง 2.5D; มี skill เฉพาะ `/awaken-roblox` (`~/.claude/skills/awaken-roblox/`) playbook+casebook; เครื่องนี้ไม่มี Roblox Studio |
 
 ## Preferences
 

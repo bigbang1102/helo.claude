@@ -1,8 +1,0 @@
-{
-  "id": "14",
-  "subject": "AP-A03-0: add department JOIN + depcode/refdocno to SQL",
-  "description": "No depcode column exists; ORDER BY raw-substitutes so selecting department causes SQL error. Add LEFT JOIN departmentdepartment + depcode/depname to SELECT, add depcode+refdocno branches to sort_field1/2, method param default, blankWhenNull fix, caption fixes.",
-  "status": "completed",
-  "blocks": [],
-  "blockedBy": []
-}

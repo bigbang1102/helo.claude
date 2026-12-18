@@ -2,9 +2,11 @@
   "files": {
     "archive.mjs": "002d54508c476f25",
     "bytes.mjs": "7191af9d986b62a5",
-    "engines.md": "519a33381c4d5e45",
-    "game.mjs": "3d5bda6f0bab1359",
-    "ide.mjs": "58e9a0cebc9f716f",
-    "SKILL.md": "c297383731ef4c0e"
+    "engines.md": "f56a327f53b636df",
+    "game.mjs": "45a41cf414576c90",
+    "ide.mjs": "77e6925743c54638",
+    "SKILL.md": "d830bd6526fea531",
+    "desktop.mjs": "f952f2d1901c8803",
+    "png.mjs": "bec641d81c0bb458"
   }
 }
