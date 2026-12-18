@@ -9,7 +9,7 @@
 - อ่านตาราง: `goldassociationpricegoldassociationprice`
 - Facade: `WFControllerFacade`, `BusinesspartnerFacade`
 - เรียกหน้าอื่น: `_gold_api.jsp`
-- URL ภายนอก: `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=@gold12345ace@&actionname=new_customer&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=@gold12345ace@&actionname=add_customer&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=receive&actionpasskey=@gold12345ace@&actionname=load_market_price&jsonData=`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=receive&actionpasskey=@gold12345ace@&actionname=load_outstanding&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=@gold12345ace@&actionname=post_saleorder&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=@gold12345ace@&actionname=post_outbound&jsonData=[{`
+- URL ภายนอก: `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=[REDACTED]&actionname=new_customer&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=[REDACTED]&actionname=add_customer&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=receive&actionpasskey=[REDACTED]&actionname=load_market_price&jsonData=`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=receive&actionpasskey=[REDACTED]&actionname=load_outstanding&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=[REDACTED]&actionname=post_saleorder&jsonData=[{`, `http://192.168.24.225:8080/red/acewebservice/api/_gold_api.jsp?actiontype=send&actionpasskey=[REDACTED]&actionname=post_outbound&jsonData=[{`
 
 ## `acewebservice/apiservice/api_load.jsp`
 
@@ -18,7 +18,7 @@
 - อ่านตาราง: `materialmaterial`, `materialmaterial_property`, `materialmaterialassembleitem`, `projecttaskprojecttask`, `wfdownloadexcel`, `wfdownloadexceldatatype`
 - Facade: `WFUtilityFacade`
 - เรียกหน้าอื่น: `download_excel_file.jsp`
-- URL ภายนอก: `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=@ngggold12345ace@&api_name=load_materialcode_by_property&data_send={`, `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=@ngggold12345ace@&api_name=load_gold_labor_info&data_send=`, `http://192.168.24.224:8080/red/acewebservice/apiservice/api_load.jsp?api_name=load_ob_sale_detail&token=@ngggold12345ace@&data_send={`
+- URL ภายนอก: `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=[REDACTED]&api_name=load_materialcode_by_property&data_send={`, `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=[REDACTED]&api_name=load_gold_labor_info&data_send=`, `http://192.168.24.224:8080/red/acewebservice/apiservice/api_load.jsp?api_name=load_ob_sale_detail&token=[REDACTED]&data_send={`
 
 ## `acewebservice/apiservice/api_load_190724.jsp`
 
@@ -27,7 +27,7 @@
 - อ่านตาราง: `materialmaterial`, `materialmaterial_property`, `projecttaskprojecttask`
 - Facade: `WFUtilityFacade`
 - เรียกหน้าอื่น: `apiservice/api_load.jsp`
-- URL ภายนอก: `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=@ngggold12345ace@&api_name=load_materialcode_by_property&data_send={`, `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=@ngggold12345ace@&api_name=load_gold_labor_info&data_send=`
+- URL ภายนอก: `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=[REDACTED]&api_name=load_materialcode_by_property&data_send={`, `http://118.172.229.221:4223/red/acewebservice/apiservice/api_load.jsp?token=[REDACTED]&api_name=load_gold_labor_info&data_send=`
 
 ## `acewebservice/apiservice/test_call_api.jsp`
 

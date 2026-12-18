@@ -85,5 +85,5 @@
 - 65 บรรทัด
 - พารามิเตอร์: `ssocheckuserlogintime`, `ssomainservercontext`, `ssooutletcode`, `ssousername`, `ssopassword`, `ssocompanynamespace`, `actiontype`, `loginbysystem`, `pageurl`
 - เรียกหน้าอื่น: `login-ssoguiaction.jsp`, `/login/posgui4error.jsp`
-- URL ภายนอก: `http://host/ace/loginsso?token=123456&ssousername=admin&ssopassword=1234&ssocompanyid=1004400006&pageurl=%2Fallocation%2Findex.face%3FprojectId%3D1%26page_id%3D`
+- URL ภายนอก: `http://host/ace/loginsso?token=[REDACTED]&ssousername=admin&ssopassword=[REDACTED]&ssocompanyid=1004400006&pageurl=%2Fallocation%2Findex.face%3FprojectId%3D1%26page_id%3D`
 

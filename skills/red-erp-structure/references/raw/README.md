@@ -17,7 +17,7 @@ tar -xzf workflow-config.tar.gz -C <โฟลเดอร์ปลายทา�
 
 ## สิ่งที่ถูกแก้ก่อนบีบอัด
 
-- รหัสผ่าน / token / API key / private key / user:pass ใน URL / รหัสผ่าน DB ถูกแทนด้วย `[REDACTED]` (สคริปต์ `scripts/spec/redact.pl`, ~230 จุดใน 137 ไฟล์) — โค้ดส่วนนั้นจึงรันตรงๆ ไม่ได้ ต้องใส่ค่าใหม่ของระบบใหม่เอง
+- รหัสผ่าน / token / API key / private key / user:pass ใน URL / รหัสผ่าน DB ถูกแทนด้วย `[REDACTED]` (สคริปต์ `scripts/spec/redact.pl`, ~230 จุดใน 137 ไฟล์ + token/apikey/password ใน query string ของ URL อีก 119 ไฟล์ เช่น LINE Notify, SSO) — โค้ดส่วนนั้นจึงรันตรงๆ ไม่ได้ ต้องใส่ค่าใหม่ของระบบใหม่เอง
 - ไม่มีข้อมูลธุรกรรมจาก DB ในโฟลเดอร์นี้ (ข้อมูลตั้งค่าอยู่ `spec/config-data/`)
 - ไม่มี jar ของ third-party (1,449 jar ใน `lib/`) — ชื่อและเวอร์ชันดูได้จาก `00-architecture.md`
 

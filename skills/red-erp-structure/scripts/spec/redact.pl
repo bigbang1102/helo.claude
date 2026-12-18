@@ -13,6 +13,8 @@ find({ no_chdir=>1, wanted=>sub{ my $f=$File::Find::name; return unless -f $f; r
   $c+= ($x=~s/(Bearer\s+)[A-Za-z0-9._\-]{20,}/$1\[REDACTED]/g);
   $c+= ($x=~s/(<(?:password|passwd|pwd|secret|token|apikey)>)[^<]{1,}(<\/)/$1\[REDACTED]$2/gi);
   $c+= ($x=~s/([?&;](?:password|pwd|passwd)=)[^&;"'\s<]+/$1\[REDACTED]/gi);
+  $c+= ($x=~s/([?&;](?:\w*(?:password|passwd|pwd|passkey|token|secret|apikey|api_key|access_key|client_secret)\w*)=)(?![<$"'+{\s])[^&;"'\s<>+){}]{3,}/$1\[REDACTED]/gi);
+  $c+= ($x=~s/((?:notify-api\.line\.me|linenotify\.com)[^"'\s]*?token=)[^&"'\s]+/$1\[REDACTED]/gi);
   $c+= ($x=~s/(getConnection\s*\([^,()]+,[^,()]+,\s*)"[^"]+"/$1"[REDACTED]"/g);
   $c+= ($x=~s/(\w$K\w*\s*(?:=|:|,)\s*|\b$K\w*\s*(?:=|:|,)\s*)(["'])([^"'\r\n<>{}\$]{3,})\2/$1$2\[REDACTED]$2/g);
   $c+= ($x=~s/((["'])$K\2\s*,\s*)(["'])([^"'\r\n]{3,})\3/$1$3\[REDACTED]$3/g);

@@ -708,7 +708,7 @@
 - อ่านตาราง: `grgr`, `outbounddeliveryoutbounddelivery`, `wfpibpkey`, `wfpiflowkey`, `wfworklist`
 - include: `_ace_api_inc.jsp`
 - เรียกหน้าอื่น: `_ace_api_inc.jsp`
-- URL ภายนอก: `https://linenotify.com/notify.php/?token=kdUtQQJuztrA6GZVamkMZiLpzBeAJguB9GfCy2jWQcB&message=`
+- URL ภายนอก: `https://linenotify.com/notify.php/?token=[REDACTED]&message=`
 
 ## `acewebservice/api/_ace_t_cancel_transaction.jsp`
 

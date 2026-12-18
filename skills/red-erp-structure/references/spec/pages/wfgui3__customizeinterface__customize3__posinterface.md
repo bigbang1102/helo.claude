@@ -66,7 +66,7 @@
 - ฟังก์ชันที่เรียก: `CoreFunction.getSystemParameter`, `REDScriptCalculate.toSQLMasterFilter`
 - include: `/WEB-INF/jsp/wfgui3/customizeinterface/customize1/customize_interface_function.jsp`
 - เรียกหน้าอื่น: `/WEB-INF/jsp/wfgui3/customizeinterface/customize1/customize_interface_function.jsp`, `posgui5.jsp`, `/jsp/wfgui3/logout_pos.jsp`, `/login/loginreportxml.jsp`, `/jsp/wfgui3/customizeinterface/customize3/maincustomize2.jsp`, `/login/ssoguiaction.jsp`, `/jsp/wfgui3/customizeinterface/customize2/maincustomize2.jsp`, `/jsp/wfgui3/customizeinterface/customize1/maincustomize2.jsp`, `mainmenuguiposdetail.jsp`, `/acewebservice/posapiprocess/mainapi/pos_menudetail.jsp`, `/jsp/wfgui3/customizeinterface/customize3/posinterface/mainmenuguiposdetail_set_param.jsp`, `/jsp/wfgui3/customizeinterface/customize3/posinterface/posdocreportxml.jsp`
-- URL ภายนอก: `http://bomarketpl.goldgateway.co.th:4164/ace/loginsso`, `http://192.168.24.164:8081/ace/loginsso?token=123456&ssousername=admin&ssopassword=1234&ssocompanyid=1004400006&pageurl=%2Fshopadmin%2Findex.face%3FprojectId%3D1%26ssomainservercontext%3D`, `http://192.168.24.164:8081`, `http://192.168.24.197:8080`
+- URL ภายนอก: `http://bomarketpl.goldgateway.co.th:4164/ace/loginsso`, `http://192.168.24.164:8081/ace/loginsso?token=[REDACTED]&ssousername=admin&ssopassword=[REDACTED]&ssocompanyid=1004400006&pageurl=%2Fshopadmin%2Findex.face%3FprojectId%3D1%26ssomainservercontext%3D`, `http://192.168.24.164:8081`, `http://192.168.24.197:8080`
 
 ## `WEB-INF/jsp/wfgui3/customizeinterface/customize3/posinterface/mainpage.jsp`
 
