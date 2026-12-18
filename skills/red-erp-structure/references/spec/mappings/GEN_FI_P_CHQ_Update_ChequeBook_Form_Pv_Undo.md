@@ -1,0 +1,34 @@
+# mapping GEN_FI_P_CHQ_Update_ChequeBook_Form_Pv_Undo
+
+ไฟล์ต้นทาง `conf/red/workflow/predefinemapping/GEN_FI_P_CHQ_Update_ChequeBook_Form_Pv_Undo.xml`
+
+- จาก `-` → `Chequebook`
+- description: Update_ChequeBook_Form_Pv
+
+ตัวแปร: `$M` = หัวเอกสารต้นทาง, `$ITEM` = แถวต้นทาง, `$DESTITEM` = แถวปลายทาง, `$P` = พารามิเตอร์ workflow, `$F.{"Facade","key"}` = โหลดเอกสาร/master, `$VG` = system parameter — ดู `../calculations/04-expression-language.md`
+
+## สูตรเติมค่า #1 — ต้นทาง `Chequebook`
+
+- **ตารางลูก `ChequeItem`** ← แถวต้นทาง = `$M.getProperty("PaymentItem[cheque_booknoCode="+$P.getString("code")+"]")` 
+  - กลุ่ม `1` — order-no `1` ; condition `COMPARECONDITION("$DESTITEM.cheque_no=$ITEM.paymedium_code")` ; condition-type `update` ; lookup `nolookup` ; cache-lookup `no`
+
+| ฟิลด์ | สูตร (process-expression) | default | data-from |
+|---|---|---|---|
+| status | `"void"` |  |  |
+| voidreason | `"Cancel Document : " + $M.getString("txNo")` |  |  |
+
+
+## schema ปลายทาง (เฉพาะฟิลด์ที่ไม่ได้คัดลอกชื่อตรงตัว)
+
+**หัวเอกสาร**
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| code | (ชื่อเดียวกัน) |  | Y |  |
+| name | (ชื่อเดียวกัน) |  | Y |  |
+| bankbookID | (ชื่อเดียวกัน) |  |  | reference=bankbookbankbook referenceName=bankbook |
+| bankbookCode | (ชื่อเดียวกัน) |  |  | reference=bankbookbankbook referenceName=bankbook |
+| bankbookName | (ชื่อเดียวกัน) |  |  | reference=bankbookbankbook referenceName=bankbook |
+
+**ChequeItem** — refMasterField=CHEQUEBOOKID
+

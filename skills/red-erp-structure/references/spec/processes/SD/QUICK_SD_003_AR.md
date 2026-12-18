@@ -1,0 +1,332 @@
+# BP QUICK_SD_003_AR
+
+- ไฟล์ต้นทาง: `conf/red/workflow/businessprocess/QUICK_SD_003_AR.xml`
+- โมดูล: SD
+
+## ขั้นตอน (flow)
+
+```
+== QUICK_SD_003_AR [null]
+  [1] สร้างใบตั้งลูกหนี้ | act=newFrom | src=QAR([INITIAL]),QSO(new1)@QUICK_SD_002_SALEORDER,QSO(new1_patial)@QUICK_SD_002_SALEORDER,QSO(active)@QUICK_SD_002_SALEORDER,QSO(active_patial)@QUICK_SD_002_SALEORDER | scr=QAR/create | ejb=ArFacade.create
+  [3] auto action | act=confirm | src=QAR(new) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [4] บันทึกการแก้ไข | act=update | src=QAR(new1),QAR(new1) | scr=QAR/create | ejb=ArFacade.update
+  [5] ปิดใบตั้งลูกหนี้ | act=confirm | src=QAR(new1) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [15] แก้ไข (ขั้นตอน UnPost) โดยระบบ | act=confirm | src=QAR(new1) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [16] แก้ไข (ขั้นตอน Post ใหม่) โดยระบบ | act=confirm | src=QAR(new1) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [6] ส่งอนุมัติ | act=waitstate | src=QAR(new1) | scr=/ | ejb=WFControllerFacade.waitstate
+  [7] อนุมัติใบตั้งลูกหนี้ | act=confirm | src=QAR(wait) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [8] ไม่อนุมัติใบตั้งลูกหนี้ | act=confirm | src=QAR(wait) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [9] ส่งคืนแก้ไข | act=confirm | src=QAR(wait) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [10] ปิดใบตั้งลูกหนี้ | act=confirm | src=QAR(active) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [11] New Patial | act=waitstate | src=QAR(success) | scr=/ | ejb=WFControllerFacade.waitstate
+  [12] Approve Patial | act=waitstate | src=QAR(success) | scr=/ | ejb=WFControllerFacade.waitstate
+  [13] ปิดใบตั้งลูกหนี้ | act=confirm | src=QAR(new1_patial) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+  [14] ปิดใบตั้งลูกหนี้ | act=confirm | src=QAR(active_patial) | scr=/ | ejb=ArFacade.getWFDIReferenceList
+```
+
+## predefine action (กฎ/การคำนวณ/การเรียก EJB ในแต่ละขั้น)
+
+### QAR_M_001_UpdateSO
+
+```
+action-handler-ejbs name=QAR_M_001_UpdateSO
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"oldTxNo_1",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdocno:txNo:key","!$ITEM.{\"flow_refdocno\"}.equals(\"\") && $ITEM.{\"flow_refdoctype\"}.equals(\"QSO\")")}
+      process ⇒ $P..{"model_1",red.mapping.Model2ModelUtil.setpredefineModel("QAR_P_004_UpdateSO","SaleorderFacade",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdocno:txNo:key","!$ITEM.{\"flow_refdocno\"}.equals(\"\") && $ITEM.{\"flow_refdoctype\"}.equals(\"QSO\")"),::RED:DATAFROM::,$F,$P)}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=SaleorderFacade action=update parameter-list=oldTxNo_1|model_1 orderno=2 returnkey=SO_materialitem
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_2",(new Integer(0))}
+      process ⇒ $P..{"refList_2",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")==0")}
+      process ⇒ $P..{"state_2",new String("success")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_2|refList_2|state_2 orderno=3 returnkey=CHANGE_STATE_SO_success
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_3",(new Integer(0))}
+      process ⇒ $P..{"refList_3",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 && ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1\"))")}
+      process ⇒ $P..{"state_3",new String("new1_patial")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_3|refList_3|state_3 orderno=4 returnkey=CHANGE_STATE_SO_new1_patial
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_4",(new Integer(0))}
+      process ⇒ $P..{"refList_4",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 && ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active\"))")}
+      process ⇒ $P..{"state_4",new String("active_patial")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_4|refList_4|state_4 orderno=5 returnkey=CHANGE_STATE_SO_active_patial
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=update actionname=SO_materialitem condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=SaleorderFacade parameter=oldTxNo#String#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdocno:txNo:key","!$ITEM.{\"flow_refdocno\"}.equals(\"\") [AND] $ITEM.{\"flow_refdoctype\"}.equals(\"QSO\")")$*$model#model#setpredefinemodel#QAR_P_004_UpdateSO[RT]returnactionmain[ERT]
+  handler-ejb action=changeStateWFDIList actionname=CHANGE_STATE_SO_success condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")==0")$*$state#string#Const#success
+  handler-ejb action=changeStateWFDIList actionname=CHANGE_STATE_SO_new1_patial condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 [AND] ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1\"))")$*$state#string#Const#new1_patial
+  handler-ejb action=changeStateWFDIList actionname=CHANGE_STATE_SO_active_patial condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 [AND] ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active\"))")$*$state#string#Const#active_patial
+```
+
+- mapping [QAR_P_004_UpdateSO](../../mappings/QAR_P_004_UpdateSO.md) - จาก `-` → `Saleorder`
+
+### QGL_M_001_CreateGL
+
+```
+action-handler-ejbs name=QGL_M_001_CreateGL
+  industry-sector ⇒ QUICK
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"model_1",red.mapping.Model2ModelUtil.setpredefineModel("QGL_P_001_CreateGL","GltxFacade",::RED:DATAFROM::,$F,$P)}
+    and-condition
+      condition ⇒ ((Models)$P.getProperty("model").getProperty("GLAccountItem")).size()>0
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=GltxFacade action=create parameter-list=model_1 orderno=2 returnkey=Create_Gltx
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"oldTxNo_2",$F.{"GltxFacade", $RETURN_EXEC.{"Create_Gltx"}.getProperty("refTxNo")}.getProperty("txNo")}
+      process ⇒ $P..{"model_2",red.mapping.Model2ModelUtil.setpredefineModel("QGL_P_002_CreateGL_AfterCreate","GltxFacade",$F.{"GltxFacade", $RETURN_EXEC.{"Create_Gltx"}.getProperty("refTxNo")}.getProperty("txNo"),$F.{"GltxFacade", $RETURN_EXEC.{"Create_Gltx"}.getProperty("refTxNo")},$F,$P)}
+    and-condition
+      condition ⇒ $RETURN_EXEC.{"Create_Gltx"} != null && $F.{"GltxFacade", $RETURN_EXEC.{"Create_Gltx"}.getProperty("refTxNo")}.getProperty("txNo") != null
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=GltxFacade action=update parameter-list=oldTxNo_2|model_2 orderno=3 returnkey=afterCreate
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"user_ID_3",$CURRENTUSERID}
+      process ⇒ $P..{"txType_3",$F.{"GltxFacade", $RETURN_EXEC.{"Create_Gltx"}.getProperty("refTxNo")}.getString("txType")}
+      process ⇒ $P..{"txNo_3",$F.{"GltxFacade", $RETURN_EXEC.{"Create_Gltx"}.getProperty("refTxNo")}.getString("txNo")}
+      process ⇒ $P..{"state_3",new String("new")}
+      process ⇒ $P..{"bpName_3",new String("QUICK_AC_001_GLTX")}
+    and-condition
+      condition ⇒ $RETURN_EXEC.{"Create_Gltx"} != null && $F.{"GltxFacade", $RETURN_EXEC.{"Create_Gltx"}.getProperty("refTxNo")}.getProperty("txNo") != null
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=createDIPI parameter-list=user_ID_3|txType_3|txNo_3|state_3|bpName_3 orderno=4 returnkey=toFlow
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=create actionname=Create_Gltx condition=((Models)$P.getProperty("model").getProperty("GLAccountItem")).size()>0 facade=GltxFacade parameter=model#model#setpredefinemodel#QGL_P_001_CreateGL[RT]returnactionmain[ERT]
+  handler-ejb action=update actionname=afterCreate condition=[RTV]Create_Gltx[ERTV] != null [AND] [RT]Create_Gltx[ERT].getProperty("txNo") != null facade=GltxFacade parameter=oldTxNo#String#System#[RT]Create_Gltx[ERT].getProperty("txNo")$*$model#model#setpredefinemodel#QGL_P_002_CreateGL_AfterCreate[RT]Create_Gltx[ERT]
+  handler-ejb action=createDIPI actionname=toFlow condition=[RTV]Create_Gltx[ERTV] != null [AND] [RT]Create_Gltx[ERT].getProperty("txNo") != null facade=WFControllerFacade parameter=user_ID#integer#System#$CURRENTUSERID$*$txType#string#System#[RT]Create_Gltx[ERT].getString("txType")$*$txNo#string#System#[RT]Create_Gltx[ERT].getString("txNo")$*$state#string#Const#new$*$bpName#string#Const#QUICK_AC_001_GLTX
+```
+
+- mapping [QGL_P_001_CreateGL](../../mappings/QGL_P_001_CreateGL.md) - จาก `-` → `Gltx`
+- mapping [QGL_P_002_CreateGL_AfterCreate](../../mappings/QGL_P_002_CreateGL_AfterCreate.md) - จาก `-` → `Gltx`
+
+### QAR_M_003_RevertSO
+
+```
+action-handler-ejbs name=QAR_M_003_RevertSO
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"oldTxNo_1",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdocno:txNo:key","!$ITEM.{\"flow_refdocno\"}.equals(\"\") && $ITEM.{\"flow_refdoctype\"}.equals(\"QSO\")")}
+      process ⇒ $P..{"model_1",red.mapping.Model2ModelUtil.setpredefineModel("QAR_P_005_RevertSO","SaleorderFacade",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdocno:txNo:key","!$ITEM.{\"flow_refdocno\"}.equals(\"\") && $ITEM.{\"flow_refdoctype\"}.equals(\"QSO\")"),::RED:DATAFROM::,$F,$P)}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=SaleorderFacade action=update parameter-list=oldTxNo_1|model_1 orderno=2 returnkey=undo_matSO
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_2",(new Integer(0))}
+      process ⇒ $P..{"refList_2",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 && GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")==0 && ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1\") || $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1_patial\") || $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"success\"))")}
+      process ⇒ $P..{"state_2",new String("new1")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_2|refList_2|state_2 orderno=3 returnkey=CHANGE_STATE_SO_new1
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_3",(new Integer(0))}
+      process ⇒ $P..{"refList_3",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 && GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")!=0 && ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1\") || $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1_patial\") || $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"success\"))")}
+      process ⇒ $P..{"state_3",new String("new1_patial")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_3|refList_3|state_3 orderno=4 returnkey=CHANGE_STATE_SO_new1_patial
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_4",(new Integer(0))}
+      process ⇒ $P..{"refList_4",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 && GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")==0 && ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active\") || $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active_patial\"))")}
+      process ⇒ $P..{"state_4",new String("active")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_4|refList_4|state_4 orderno=5 returnkey=CHANGE_STATE_SO_active
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_5",(new Integer(0))}
+      process ⇒ $P..{"refList_5",LIST(::RED:DATAFROM::.getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 && GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")!=0 && ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active\") || $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active_patial\"))")}
+      process ⇒ $P..{"state_5",new String("active_patial")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("flow_refdoctype").equals("QSO")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_5|refList_5|state_5 orderno=6 returnkey=CHANGE_STATE_SO_active_patial
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=update actionname=undo_matSO condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=SaleorderFacade parameter=oldTxNo#String#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdocno:txNo:key","!$ITEM.{\"flow_refdocno\"}.equals(\"\") [AND] $ITEM.{\"flow_refdoctype\"}.equals(\"QSO\")")$*$model#model#setpredefinemodel#QAR_P_005_RevertSO[RT]returnactionmain[ERT]
+  handler-ejb action=changeStateWFDIList actionname=CHANGE_STATE_SO_new1 condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 [AND] GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")==0 [AND] ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1\") [OR] $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1_patial\") [OR] $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"success\"))")$*$state#string#Const#new1
+  handler-ejb action=changeStateWFDIList actionname=CHANGE_STATE_SO_new1_patial condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 [AND] GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")!=0 [AND] ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1\") [OR] $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"new1_patial\") [OR] $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"success\"))")$*$state#string#Const#new1_patial
+  handler-ejb action=changeStateWFDIList actionname=CHANGE_STATE_SO_active condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 [AND] GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")==0 [AND] ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active\") [OR] $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active_patial\"))")$*$state#string#Const#active
+  handler-ejb action=changeStateWFDIList actionname=CHANGE_STATE_SO_active_patial condition=[RT]returnactionmain[ERT].getString("flow_refdoctype").equals("QSO") facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]returnactionmain[ERT].getProperty("MaterialItem").groupBy("flow_refdocno"),"flow_refdoctype:refTxType|flow_refdocno:refTxNo","GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_status\")!=0 [AND] GETSUMVALUE($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"MaterialItem\"),\"billing_amount\")!=0 [AND] ($F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active\") [OR] $F.{\"SaleorderFacade\",$ITEM.{\"flow_refdocno\"}}.getProperty(\"status\").equals(\"active_patial\"))")$*$state#string#Const#active_patial
+```
+
+- mapping [QAR_P_005_RevertSO](../../mappings/QAR_P_005_RevertSO.md) - จาก `-` → `Saleorder`
+
+### QAR_M_004_ChangeARToCancel
+
+```
+action-handler-ejbs name=QAR_M_004_ChangeARToCancel
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_1",$P.{"pi_ID"}}
+      process ⇒ $P..{"refList_1",LIST( $F.getModels( "ArFacade",::RED:DATAFROM::.getString("txNo") ) , "txno:refTxNo|txtype:refTxType","true")}
+      process ⇒ $P..{"state_1",new String("cancel")}
+    and-condition
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_1|refList_1|state_1 orderno=2 returnkey=ChangeARToCancel
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=changeStateWFDIList actionname=ChangeARToCancel facade=WFControllerFacade parameter=pi_ID#integer#System#$P.{"pi_ID"}$*$refList#models#System#LIST( $F.getModels( "ArFacade",[RT]returnactionmain[ERT].getString("txNo") ) , "txno:refTxNo|txtype:refTxType","true")$*$state#string#Const#cancel
+```
+
+
+### QGL_M_002_CreateGL_undo
+
+```
+action-handler-ejbs name=QGL_M_002_CreateGL_undo
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"oldTxNo_1",$F.getModel("GltxFacade","flow_refdocno="+::RED:DATAFROM::.getProperty("txNo")).getString("txNo")}
+      process ⇒ $P..{"model_1",red.mapping.Model2ModelUtil.setpredefineModel("GEN_AC_P_GL_LoadGltx","GltxFacade",$F.getModel("GltxFacade","flow_refdocno="+::RED:DATAFROM::.getProperty("txNo")).getString("txNo"),::RED:DATAFROM::,$F,$P)}
+    and-condition
+      condition ⇒ red.util.script.REDScriptCalculate.getQueryData($F, "SELECT flow_refdocno FROM gltxgltx where flow_refdocno= "+red.kernel.dao.SQLTools.SQLString(::RED:DATAFROM::.getString("txNo"))+" order by flow_refdocno", "").size()>0
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=GltxFacade action=update parameter-list=oldTxNo_1|model_1 orderno=2 returnkey=LoadGltx
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_2",(new Integer(0))}
+      process ⇒ $P..{"refList_2",LIST($F.{"GltxFacade", $RETURN_EXEC.{"LoadGltx"}.getProperty("refTxNo")},"txno:refTxNo|txtype:refTxType","true")}
+      process ⇒ $P..{"state_2",new String("cancel")}
+    and-condition
+      condition ⇒ $RETURN_EXEC.{"LoadGltx"} != null && $F.{"GltxFacade", $RETURN_EXEC.{"LoadGltx"}.getProperty("refTxNo")}.getProperty("txNo") != null && red.util.script.REDScriptCalculate.getQueryData($F, "select a.txno, b.gltxno, max(c.gltxno) as revert from gltxgltx a left join postgltxpostgltxmovement b on a.txno=b.gltxno left join postgltxpostgltxmovement c on b.gltxno=c.txno where a.flow_refdocno="+red.kernel.dao.SQLTools.SQLString(::RED:DATAFROM::.getString("txNo"))+" group by a.txno having gltxno is null and revert is null", "").size()>0
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_2|refList_2|state_2 orderno=3 returnkey=cancel_GLTX
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"model_3",red.mapping.Model2ModelUtil.setpredefineModel("GEN_AC_P_GL_Create_Gltx_Reverse","GltxFacade",$F.{"GltxFacade", $RETURN_EXEC.{"LoadGltx"}.getProperty("refTxNo")},$F,$P)}
+    and-condition
+      condition ⇒ ($VG.getString("GL_REVERSE_MODE")==null || $VG.getString("GL_REVERSE_MODE").equals("REVERSE")) && $RETURN_EXEC.{"LoadGltx"} != null && $F.{"GltxFacade", $RETURN_EXEC.{"LoadGltx"}.getProperty("refTxNo")}.getProperty("txNo") != null && red.util.script.REDScriptCalculate.getQueryData($F, "select a.txno, b.gltxno, max(c.gltxno) as revert from gltxgltx a left join postgltxpostgltxmovement b on a.txno=b.gltxno left join postgltxpostgltxmovement c on b.gltxno=c.txno where a.flow_refdocno="+red.kernel.dao.SQLTools.SQLString(::RED:DATAFROM::.getString("txNo"))+" group by a.txno having gltxno is not null and revert is null", "").size()>0
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=GltxFacade action=create parameter-list=model_3 orderno=4 returnkey=CreateReverseGltx
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"user_ID_4",$CURRENTUSERID}
+      process ⇒ $P..{"txType_4",$F.{"GltxFacade", $RETURN_EXEC.{"CreateReverseGltx"}.getProperty("refTxNo")}.getString("txType")}
+      process ⇒ $P..{"txNo_4",$F.{"GltxFacade", $RETURN_EXEC.{"CreateReverseGltx"}.getProperty("refTxNo")}.getString("txNo")}
+      process ⇒ $P..{"state_4",new String("new")}
+      process ⇒ $P..{"bpName_4",new String("GEN_AC_005")}
+    and-condition
+      condition ⇒ $RETURN_EXEC.{"CreateReverseGltx"} != null && $F.{"GltxFacade", $RETURN_EXEC.{"CreateReverseGltx"}.getProperty("refTxNo")}.getProperty("txNo") != null
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=createDIPI parameter-list=user_ID_4|txType_4|txNo_4|state_4|bpName_4 orderno=5 returnkey=ChangeStateReverseGltx
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"pi_ID_5",(new Integer(0))}
+      process ⇒ $P..{"refList_5",LIST($F.{"GltxFacade", $RETURN_EXEC.{"LoadGltx"}.getProperty("refTxNo")},"txno:refTxNo|txtype:refTxType","true")}
+      process ⇒ $P..{"state_5",new String("success_revert")}
+    and-condition
+      condition ⇒ $RETURN_EXEC.{"LoadGltx"} != null && $F.{"GltxFacade", $RETURN_EXEC.{"LoadGltx"}.getProperty("refTxNo")}.getProperty("txNo") != null && red.util.script.REDScriptCalculate.getQueryData($F, "select a.txno, b.gltxno from gltxgltx a left join postgltxpostgltxmovement b on a.txno=b.gltxno where a.flow_refdocno="+red.kernel.dao.SQLTools.SQLString(::RED:DATAFROM::.getString("txNo"))+" group by a.txno having gltxno is not null", "").size()>0
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=pi_ID_5|refList_5|state_5 orderno=6 returnkey=success_revert_GLTX
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=update actionname=LoadGltx condition=red.util.script.REDScriptCalculate.getQueryData($F, "SELECT flow_refdocno FROM gltxgltx where flow_refdocno= "+red.kernel.dao.SQLTools.SQLString([RT]returnactionmain[ERT].getString("txNo"))+" order by flow_refdocno", "").size()>0 facade=GltxFacade parameter=oldTxNo#String#System#$F.getModel("GltxFacade","flow_refdocno="+[RT]returnactionmain[ERT].getProperty("txNo")).getString("txNo")$*$model#model#setpredefinemodel#GEN_AC_P_GL_LoadGltx[RT]returnactionmain[ERT]
+  handler-ejb action=changeStateWFDIList actionname=cancel_GLTX condition=[RTV]LoadGltx[ERTV] != null [AND] [RT]LoadGltx[ERT].getProperty("txNo") != null [AND] red.util.script.REDScriptCalculate.getQueryData($F, "select a.txno, b.gltxno, max(c.gltxno) as revert from gltxgltx a left join postgltxpostgltxmovement b on a.txno=b.gltxno left join postgltxpostgltxmovement c on b.gltxno=c.txno where a.flow_refdocno="+red.kernel.dao.SQLTools.SQLString([RT]returnactionmain[ERT].getString("txNo"))+" group by a.txno having gltxno is null and revert is null", "").size()>0 facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]LoadGltx[ERT],"txno:refTxNo|txtype:refTxType","true")$*$state#string#Const#cancel
+  handler-ejb action=create actionname=CreateReverseGltx condition=($VG.getString("GL_REVERSE_MODE")==null [OR] $VG.getString("GL_REVERSE_MODE").equals("REVERSE")) [AND] [RTV]LoadGltx[ERTV] != null [AND] [RT]LoadGltx[ERT].getProperty("txNo") != null [AND] red.util.script.REDScriptCalculate.getQueryData($F, "select a.txno, b.gltxno, max(c.gltxno) as revert from gltxgltx a left join postgltxpostgltxmovement b on a.txno=b.gltxno left join postgltxpostgltxmovement c on b.gltxno=c.txno where a.flow_refdocno="+red.kernel.dao.SQLTools.SQLString([RT]returnactionmain[ERT].getString("txNo"))+" group by a.txno having gltxno is not null and revert is null", "").size()>0 facade=GltxFacade parameter=model#model#setpredefinemodel#GEN_AC_P_GL_Create_Gltx_Reverse[RT]LoadGltx[ERT]
+  handler-ejb action=createDIPI actionname=ChangeStateReverseGltx condition=[RTV]CreateReverseGltx[ERTV] != null [AND] [RT]CreateReverseGltx[ERT].getProperty("txNo") != null facade=WFControllerFacade parameter=user_ID#integer#System#$CURRENTUSERID$*$txType#string#System#[RT]CreateReverseGltx[ERT].getString("txType")$*$txNo#string#System#[RT]CreateReverseGltx[ERT].getString("txNo")$*$state#string#Const#new$*$bpName#string#Const#GEN_AC_005
+  handler-ejb action=changeStateWFDIList actionname=success_revert_GLTX condition=[RTV]LoadGltx[ERTV] != null [AND] [RT]LoadGltx[ERT].getProperty("txNo") != null [AND] red.util.script.REDScriptCalculate.getQueryData($F, "select a.txno, b.gltxno from gltxgltx a left join postgltxpostgltxmovement b on a.txno=b.gltxno where a.flow_refdocno="+red.kernel.dao.SQLTools.SQLString([RT]returnactionmain[ERT].getString("txNo"))+"  group by a.txno having gltxno is not null", "").size()>0 facade=WFControllerFacade parameter=pi_ID#string#System#(new Integer(0))$*$refList#models#System#LIST([RT]LoadGltx[ERT],"txno:refTxNo|txtype:refTxType","true")$*$state#string#Const#success_revert
+```
+
+- mapping [GEN_AC_P_GL_LoadGltx](../../mappings/GEN_AC_P_GL_LoadGltx.md) - จาก `-` → `Gltx`
+- mapping [GEN_AC_P_GL_Create_Gltx_Reverse](../../mappings/GEN_AC_P_GL_Create_Gltx_Reverse.md) - จาก `-` → `Gltx`
+
+### QUICK_M_002_UpadateToApproveState
+
+```
+action-handler-ejbs name=QUICK_M_002_UpadateToApproveState
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"refList_1",LIST(::RED:DATAFROM::,"txNo:refTxNo|txType:refTxType","true")}
+      process ⇒ $P..{"state_1",new String("wait")}
+    and-condition
+      condition ⇒ ::RED:DATAFROM::.getString("user_define_status").equals("y")
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=changeStateWFDIList parameter-list=refList_1|state_1 orderno=2 returnkey=toApproveState
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=changeStateWFDIList actionname=toApproveState condition=[RT]returnactionmain[ERT].getString("user_define_status").equals("y") facade=WFControllerFacade parameter=refList#models#System#LIST([RT]returnactionmain[ERT],"txNo:refTxNo|txType:refTxType","true")$*$state#string#Const#wait
+```
+
+
+### QUICK_M_001_UpdateAfterEditApprove
+
+```
+action-handler-ejbs name=QUICK_M_001_UpdateAfterEditApprove
+  industry-sector ⇒ null
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"paramP_1",$P.{"model"}.getString("txNo")}
+    and-condition
+      condition ⇒ (red.plugin.core.sd.ActionList.changeStateToEditAfterSendApprove($F,$P.getProperty("model").getString("txNo"),$P.getProperty("model").getString("txType")))
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=PluginControllerFacade action=debugLog parameter-list=paramP_1 orderno=2 returnkey=RED_178669528676826
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=debugLog actionname=RED_178669528676826 condition=(red.plugin.core.sd.ActionList.changeStateToEditAfterSendApprove($F,$P.getProperty("model").getString("txNo"),$P.getProperty("model").getString("txType"))) facade=PluginControllerFacade parameter=paramP#String#System#$P.{"model"}.getString("txNo")#String#System#[RT]returnactionmain[ERT]
+```
+
+

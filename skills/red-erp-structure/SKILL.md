@@ -1,6 +1,6 @@
 ---
 name: red-erp-structure
-description: แผนที่โครงสร้างระบบ red ERP เดิมทั้งระบบ (ทุกโมดูล ทุกเอกสาร ทุก flow ทุกรายงาน) สำรวจจาก UAT 233 + DB red2 เมื่อ 2026-12-18 — ใช้เป็นต้นแบบออกแบบ ERP ตัวใหม่ หรือเมื่อต้องรู้ว่าเอกสาร X มาจากไหน/ไปไหน อยู่โมดูลไหน ตารางอะไร สถานะอะไร ใครอนุมัติ. Trigger: /red-erp-structure, 'โครงสร้าง ERP', 'flow ERP', 'ERP ใหม่', 'ระบบเดิมทำอะไรได้บ้าง', 'มีโมดูลอะไรบ้าง', 'เอกสารนี้สร้างจากอะไร', 'business process', 'BP GEN_', 'workflow red', 'P2P', 'O2C', 'PR PO IB AP PV', 'SO OB AR STX RV', 'documenttype', 'ตารางของเอกสาร'. งานแก้รายงาน/ฟอร์ม/excel gen ใช้ /awaken-report, /awaken-form, /awaken-excelgen แทน
+description: แผนที่โครงสร้าง + สเปกละเอียดของระบบ red ERP เดิมทั้งระบบ (ทุกโมดูล ทุกเอกสาร ทุก flow ทุกรายงาน + ฟิลด์/ตาราง DB/สูตรคำนวณ/กฎ mapping/การลงบัญชี/ค่าตั้งค่า/SQL รายงาน + ซอร์สสำรอง) สำรวจจาก UAT 233 + DB red2 เมื่อ 2026-12-18 — ใช้เป็นต้นแบบสร้าง ERP ตัวใหม่โดยไม่ต้องเข้าระบบเดิม หรือเมื่อต้องรู้ว่าเอกสาร X มาจากไหน/ไปไหน อยู่โมดูลไหน ตารางอะไร สถานะอะไร ใครอนุมัติ. Trigger: /red-erp-structure, 'โครงสร้าง ERP', 'flow ERP', 'ERP ใหม่', 'ระบบเดิมทำอะไรได้บ้าง', 'มีโมดูลอะไรบ้าง', 'เอกสารนี้สร้างจากอะไร', 'business process', 'BP GEN_', 'workflow red', 'P2P', 'O2C', 'PR PO IB AP PV', 'SO OB AR STX RV', 'documenttype', 'ตารางของเอกสาร'. งานแก้รายงาน/ฟอร์ม/excel gen ใช้ /awaken-report, /awaken-form, /awaken-excelgen แทน
 ---
 
 # red ERP — แผนที่โครงสร้างระบบเดิม (สำหรับสร้าง ERP ใหม่)
@@ -26,6 +26,8 @@ description: แผนที่โครงสร้างระบบ red ERP �
 | เมนู Master/Transaction ทั้งต้นไม้ | `references/data/menu-master-transaction.md` |
 | หน้าจอทุกตัวในเมนูทุก role + หน้าเครื่องมือ/admin | `references/data/screens-and-menu-pages.md` |
 | รายงานทุกตัว (1,644 path) / เมนูรายงานมาตรฐาน | `references/data/reports-catalog.md`, `references/data/menu-reports-standard.md` |
+| **สเปกละเอียดระดับฟิลด์/สูตร/SQL (สำหรับสร้างใหม่)** | `references/spec/README.md` (ดูหัวข้อถัดไป) |
+| ไฟล์ต้นฉบับทั้งหมด (workflow XML, หน้าจอ/JSP/jrxml, Java ที่ถอดแล้ว) แบบบีบอัด ลบความลับแล้ว | `references/raw/README.md` |
 
 ## โมดูลทั้งหมด
 
@@ -45,6 +47,22 @@ description: แผนที่โครงสร้างระบบ red ERP �
 | HR / Payroll / เวลา | `modules/HR-payroll-time.md` | พนักงาน, ลา/OT/กะ/เวลา, เงินเดือน, อบรม, KPI, ประเมิน |
 | CR Master กลาง + Admin | `modules/CR-master-admin.md` | คู่ค้า, สินค้า, องค์กร (สาขา/คลัง/BU), ปีบัญชี, system parameter, ผู้ใช้/role/เมนู, upload/migrate, API |
 
+## สเปกละเอียด `references/spec/` (สร้างจากของจริง 2026-12-18)
+
+| โฟลเดอร์ | เนื้อหา | จำนวน |
+|---|---|---|
+| `spec/documents/<MOD>/<Doc>.md` | การ์ดเอกสาร: ทุกฟิลด์ (Java type + DB type + null/default/key + ชื่อบนจอ TH + dropdown + บังคับ), คอลัมน์ที่มีแต่ใน DB, index, สูตร/เงื่อนไขบนหน้าจอ (JS), สถานะ/งาน, config รุ่นย่อย, lookup, mapping ที่สร้างเอกสารนี้, ฟอร์มพิมพ์ (jrxml SQL) | 642 + `INDEX.md` |
+| `spec/processes/<MOD>/<BP>.md` | การ์ด BP: flow ทีละขั้น, predefine action ทุกตัว (เงื่อนไข/สูตร/EJB), ลิงก์ mapping, view/worklist, สิทธิ์ทำ/ย้อนแต่ละขั้น (role → flow), สายอนุมัติ | 339 + `_unreferenced.md` |
+| `spec/mappings/<ชื่อ>.md` | สูตรเติมค่าทุกฟิลด์ตอนสร้างเอกสารปลายทาง (หัว + ตารางลูก + เงื่อนไข/lookup ต่อกลุ่มแถว) | 1,946 |
+| `spec/calculations/` | `01` ยอดเงิน/ส่วนลด/VAT ต่อแถว (JS), `02` กลไกลงบัญชี/สต็อก/ต้นทุน/ยกยอด, `02b` documentmapping 51 ชุด, `03` เลขที่เอกสาร, `04` ภาษาสูตรใน workflow, `backend/*.md` สูตรฝั่ง server ต่อหมวด (FI-AC, MM-stock-cost, GOLD-KYC-API, CORE-pricing-promotion), `ui-js/` JS กลางต้นฉบับ | |
+| `spec/database/` | ตารางระบบ (workflow runtime, ผู้ใช้/เมนู, log, integration), view 417 ตัว (SQL), trigger, ตาราง backup/temp ที่ตัดออก | 4,239 ตาราง/view |
+| `spec/config-data/<MOD>.md` | ข้อมูลตั้งค่าที่ขับการคำนวณ (ผังบัญชี, glprocessformat, movementtype, ภาษี, ราคา, โปรโมชั่น, system parameter, รูปแบบเลขที่ ฯลฯ) — ลบรหัสผ่าน/ข้อมูลบุคคลแล้ว | 249 ตาราง |
+| `spec/reports/<กลุ่ม>.md` | รายงานทุกตัวในเมนู: ช่องกรอง, SQL, คอลัมน์, ตัวแปรรวม, subreport, config grid/excel (`wfdownloadexcel`) และ drilldown | 441 ไฟล์ |
+| `spec/pages/<กลุ่ม>.md` | หน้า JSP ที่เขียนเอง 2,830 ไฟล์ (API `acewebservice`, POS front, หน้า customize, ปิดงวด, admin, upload): พารามิเตอร์, ตารางที่อ่าน/เขียน, Facade/ฟังก์ชัน/BP ที่เรียก, หน้าที่เรียกต่อ | 249 กลุ่ม + `INDEX.md` |
+| `references/raw/*.tar.gz` | ต้นฉบับเต็ม 4 ชุด (workflow 7,265 / conf 1,918 / red.war 9,817 / Java 6,754 ไฟล์) ใช้เมื่อสเปกไม่พอ | 62 MB |
+
+ลำดับแนะนำตอนสร้าง ERP ใหม่: `00-architecture` → `01-end-to-end-flows` → `modules/<โมดูล>` → การ์ดเอกสาร (โมเดลข้อมูล) → `config-data` (master/ค่าตั้งต้น) → การ์ด BP + mapping (ลำดับงาน/กฎ) → `calculations` (สูตร/ลงบัญชี) → `reports` → เทียบผลกับข้อมูลเดิมใน DB
+
 ## แนวคิดหลักที่ต้องเข้าใจก่อน (สรุปจาก 00-architecture)
 
 1. **ทุกอย่างคือเอกสาร** (documenttype) แบ่ง `master` / `transaction` / `backend`(posting) — ตารางหัว `<doc><doc>` + ตาราง item `<doc><doc><item>` FK `<DOC>ID`
@@ -60,8 +78,10 @@ description: แผนที่โครงสร้างระบบ red ERP �
 
 - ถาม "เอกสาร X ทำอะไร มาจากไหน ไปไหน": Grep `data/document-types.md` หา X → Grep `data/process-graph.md` หา X → เปิด module ที่เกี่ยวข้อง
 - ถาม "ขั้นตอนอนุมัติของ X": Grep `### <BP>` ใน `data/business-processes.md` ดู flow ที่ `act=approve` / `approvestate`
-- ต้องการ field จริงของเอกสาร: อ่าน XML ต้นฉบับ `documenttype/<doc>/<Doc>.xml` (บน 233 หรือสำเนาที่ดึงมา) หรือ `SHOW COLUMNS FROM <table>` ผ่าน `scripts/QueryRed.java`
-- ต้องการรู้ว่า field ถูก copy จากเอกสารต้นทางยังไง: `predefinemapping/*.xml`
+- ต้องการ field จริงของเอกสาร: `spec/documents/<MOD>/<Doc>.md` (Grep ชื่อเอกสารใน `spec/documents/INDEX.md`)
+- ต้องการรู้ว่า field ถูกเติมจากเอกสารต้นทางยังไง: `spec/mappings/<ชื่อ mapping>.md` (ชื่อ mapping ดูจากการ์ด BP)
+- ต้องการสูตรคำนวณ: หน้าจอ → หัวข้อ "สูตรคำนวณ" ในการ์ดเอกสาร + `calculations/01`; ฝั่ง server → `calculations/02–04` + `calculations/backend/`
+- สเปกยังไม่พอ: แตก `raw/*.tar.gz` ลง scratchpad แล้วอ่านไฟล์เต็ม (อย่าแตกลงในโฟลเดอร์ skill)
 - ระบุเสมอว่าข้อมูลมาจากวันที่สำรวจ และแยก "เห็นในไฟล์/DB จริง" กับ "อนุมาน"
 - จำนวนแถว (rows) มาจาก UAT ไม่ใช่ production — 0 แถวไม่ได้แปลว่าลูกค้าไม่ใช้
 
@@ -71,7 +91,7 @@ description: แผนที่โครงสร้างระบบ red ERP �
 - รหัส DB อยู่ใน environment.md ส่วนตัว ห้ามใส่ใน skill/สคริปต์/ผลลัพธ์
 - ห้าม start/restart WildFly เอง
 
-## สร้างข้อมูลใหม่ (สรุป — รายละเอียด `scripts/README.md`)
+## สร้างข้อมูลใหม่ (สรุป — รายละเอียด `scripts/README.md` และ `scripts/spec/README.md` สำหรับ spec/raw)
 
 1. `scp -r red233:E:/redr2_uat/wildfly-30.0.0.Final/standalone/deployments/redjaka.ear/conf/red/workflow <scratch>/erp233/`
 2. รัน SQL ใน `scripts/queries.sql` ด้วย `scripts/QueryRed.java` (env `RED_DB_URL/USER/PASS`)

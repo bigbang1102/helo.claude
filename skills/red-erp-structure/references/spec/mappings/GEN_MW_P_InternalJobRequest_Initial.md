@@ -1,0 +1,56 @@
+# mapping GEN_MW_P_InternalJobRequest_Initial
+
+ไฟล์ต้นทาง `conf/red/workflow/predefinemapping/GEN_MW_P_InternalJobRequest_Initial.xml`
+
+- จาก `-` → `Internaljobrequest`
+- description: InternalJobRequest_Initial
+
+ตัวแปร: `$M` = หัวเอกสารต้นทาง, `$ITEM` = แถวต้นทาง, `$DESTITEM` = แถวปลายทาง, `$P` = พารามิเตอร์ workflow, `$F.{"Facade","key"}` = โหลดเอกสาร/master, `$VG` = system parameter — ดู `../calculations/04-expression-language.md`
+
+## สูตรเติมค่า #1 — ต้นทาง `Internaljobrequest`
+
+| ฟิลด์ | สูตร (process-expression) | default | data-from |
+|---|---|---|---|
+| start_time | `CURRENTTIMES()` |  |  |
+| plan_finish_timestamp | `CURRENTTIMES()` |  |  |
+| actual_finish_timestamp | `CURRENTTIMES()` |  |  |
+| createtime | `CURRENTTIMES()` |  |  |
+
+- **ตารางลูก `AttachItem`** (คัดลอกทั้งตาราง)
+- **ตารางลูก `ReminderItem`** (คัดลอกทั้งตาราง)
+
+## schema ปลายทาง (เฉพาะฟิลด์ที่ไม่ได้คัดลอกชื่อตรงตัว)
+
+**หัวเอกสาร**
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| taskrequestID | (ชื่อเดียวกัน) |  | Y | reference=taskrequesttaskrequest referenceName=taskrequest |
+| taskrequestCode | (ชื่อเดียวกัน) |  | Y | reference=taskrequesttaskrequest referenceName=taskrequest |
+| taskrequestName | (ชื่อเดียวกัน) |  | Y | reference=taskrequesttaskrequest referenceName=taskrequest |
+| issue_byID | (ชื่อเดียวกัน) |  | Y | reference=employeeemployee referenceName=employee |
+| issue_byCode | (ชื่อเดียวกัน) |  | Y | reference=employeeemployee referenceName=employee |
+| issue_byName | (ชื่อเดียวกัน) |  | Y | reference=employeeemployee referenceName=employee |
+| send_toID | (ชื่อเดียวกัน) |  | Y | reference=employeeemployee referenceName=employee |
+| send_toCode | (ชื่อเดียวกัน) |  | Y | reference=employeeemployee referenceName=employee |
+| send_toName | (ชื่อเดียวกัน) |  | Y | reference=employeeemployee referenceName=employee |
+| customerID | (ชื่อเดียวกัน) |  |  | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| customerCode | (ชื่อเดียวกัน) |  |  | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| customerName | (ชื่อเดียวกัน) |  |  | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+
+**AttachItem** — refMasterField=INTERNALJOBREQUESTID
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| attachfile | (ชื่อเดียวกัน) |  | Y |  |
+| attachfiletypeID | (ชื่อเดียวกัน) |  |  | reference=attachfiletypeattachfiletype referenceName=attachfiletype |
+| attachfiletypeCode | (ชื่อเดียวกัน) |  |  | reference=attachfiletypeattachfiletype referenceName=attachfiletype |
+| attachfiletypeName | (ชื่อเดียวกัน) |  |  | reference=attachfiletypeattachfiletype referenceName=attachfiletype |
+
+**ReminderItem** — refMasterField=INTERNALJOBREQUESTID
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| recipientID | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| recipientCode | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| recipientName | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |

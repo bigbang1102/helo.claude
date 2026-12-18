@@ -1,0 +1,86 @@
+# BP API_GoldTrade_PO_AP7
+
+- ไฟล์ต้นทาง: `conf/red/workflow/businessprocess/API_GoldTrade_PO_AP7.xml`
+- โมดูล: FI
+
+## ขั้นตอน (flow)
+
+```
+== API_GoldTrade_PO_AP7 [BTNC]
+  [1] สร้างใบสั่งซื้อ API | act=newFrom | src=PO([INITIAL]) | scr=PO/create | ejb=PoFacade.create
+  [2] สร้างเอกสารคุมอัตโนมัติ | act=confirm | src=PO(new) | scr=/ | ejb=PoFacade.getWFDIReferenceList,DoccontrolFacade.create,WFControllerFacade.changeStateWFDIList,WFControllerFacade.createPIImportDI
+  [4] สร้างเอกสารคุมอัตโนมัติ | act=waitstate | src=PO(active) | scr=/ | ejb=WFControllerFacade.waitstate
+  [6] สร้างใบบันทึกเจ้าหนี้ (อัตโนมัติ) | act=confirm | src=DC(new),DC(new),DC(new) | scr=/ | ejb=DoccontrolFacade.getWFDIReferenceList
+  [7] ยืนยันใบบันทึกเจ้าหนี้ (อัตโนมัติ) | act=confirm | src=DC(wait) | scr=/ | ejb=DoccontrolFacade.getWFDIReferenceList,DoccontrolFacade.update
+```
+
+## predefine action (กฎ/การคำนวณ/การเรียก EJB ในแต่ละขั้น)
+
+### GoldTrade_API_Create_AP7_From_PO
+
+```
+action-handler-ejbs name=GoldTrade_API_Create_AP7_From_PO
+  industry-sector ⇒ GoldTrade
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"oldTxNo_1",::RED:DATAFROM::.getString("parent_refdocno")}
+      process ⇒ $P..{"model_1",red.mapping.Model2ModelUtil.setpredefineModel("GoldTrade_LOAD_PO_AP7","PoFacade",::RED:DATAFROM::.getString("parent_refdocno"),::RED:DATAFROM::,$F,$P)}
+    and-condition
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=PoFacade action=update parameter-list=oldTxNo_1|model_1 orderno=2 returnkey=Load_PO
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"model_2",red.mapping.Model2ModelUtil.setpredefineModel("GoldTrade_Create_AP7_From_PO_API","ApFacade",$F.{"PoFacade", $RETURN_EXEC.{"Load_PO"}.getProperty("refTxNo")},$F,$P)}
+    and-condition
+      condition ⇒ $RETURN_EXEC.{"Load_PO"} != null && $F.{"PoFacade", $RETURN_EXEC.{"Load_PO"}.getProperty("refTxNo")}.getProperty("txNo") != null
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=ApFacade action=create parameter-list=model_2 orderno=3 returnkey=Create_AP7
+  action-handler-ejbs
+    pre-process
+      process ⇒ $P..{"user_ID_3",$CURRENTUSERID}
+      process ⇒ $P..{"txType_3",$F.{"ApFacade", $RETURN_EXEC.{"Create_AP7"}.getProperty("refTxNo")}.getString("txType")}
+      process ⇒ $P..{"txNo_3",$F.{"ApFacade", $RETURN_EXEC.{"Create_AP7"}.getProperty("refTxNo")}.getString("txNo")}
+      process ⇒ $P..{"state_3",new String("new")}
+      process ⇒ $P..{"bpName_3",new String("GEN_FI_001_AP7")}
+    and-condition
+      condition ⇒ $RETURN_EXEC.{"Create_AP7"} != null && $F.{"ApFacade", $RETURN_EXEC.{"Create_AP7"}.getProperty("refTxNo")}.getProperty("txNo") != null
+      condition ⇒ 0<=0
+    action-handler-ejbs orderno=1
+      action-handler-ejb facade=WFControllerFacade action=createDIPI parameter-list=user_ID_3|txType_3|txNo_3|state_3|bpName_3 orderno=4 returnkey=ChangeStateNewPI_AP7
+```
+
+stringlist:
+```
+handler-ejbs
+  handler-ejb action=update actionname=Load_PO facade=PoFacade parameter=oldTxNo#String#System#[RT]returnactionmain[ERT].getString("parent_refdocno")$*$model#model#setpredefinemodel#GoldTrade_LOAD_PO_AP7[RT]returnactionmain[ERT]
+  handler-ejb action=create actionname=Create_AP7 condition=[RTV]Load_PO[ERTV] != null [AND] [RT]Load_PO[ERT].getProperty("txNo") != null facade=ApFacade parameter=model#model#setpredefinemodel#GoldTrade_Create_AP7_From_PO_API[RT]Load_PO[ERT]
+  handler-ejb action=createDIPI actionname=ChangeStateNewPI_AP7 condition=[RTV]Create_AP7[ERTV] != null [AND] [RT]Create_AP7[ERT].getProperty("txNo") != null facade=WFControllerFacade parameter=user_ID#integer#System#$CURRENTUSERID$*$txType#string#System#[RT]Create_AP7[ERT].getString("txType")$*$txNo#string#System#[RT]Create_AP7[ERT].getString("txNo")$*$state#string#Const#new$*$bpName#string#Const#GEN_FI_001_AP7
+```
+
+- mapping [GoldTrade_LOAD_PO_AP7](../../mappings/GoldTrade_LOAD_PO_AP7.md) - จาก `-` → `Po`
+- mapping [GoldTrade_Create_AP7_From_PO_API](../../mappings/GoldTrade_Create_AP7_From_PO_API.md) - จาก `-` → `Ap`
+
+## มุมมองเอกสารใน BP (bpbdview)
+
+`API_GoldTrade_PO_AP7.xml`
+
+```
+bpbd-view
+  businessprocess name=API_GoldTrade_PO_AP7
+```
+
+`API_GoldTrade_PO_AP7_NEW.xml`
+
+```
+bpbd-view
+  businessprocess name=API_GoldTrade_PO_AP7_NEW
+```
+
+
+## สิทธิ์และสายอนุมัติ (conf/red/security, conf/red/util/approvebranchinfo)
+
+### สิทธิ์ทำแต่ละขั้น (workflowsecurity) — `API_GoldTrade_PO_AP7.xml`
+- accept: roles `BS_by_system` → flow 2,6,7
+

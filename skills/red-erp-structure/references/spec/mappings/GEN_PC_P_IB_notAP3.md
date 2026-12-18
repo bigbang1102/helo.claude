@@ -1,0 +1,128 @@
+# mapping GEN_PC_P_IB_notAP3
+
+ไฟล์ต้นทาง `conf/red/workflow/predefinemapping/GEN_PC_P_IB_notAP3.xml`
+
+- จาก `-` → `Inbounddelivery`
+
+ตัวแปร: `$M` = หัวเอกสารต้นทาง, `$ITEM` = แถวต้นทาง, `$DESTITEM` = แถวปลายทาง, `$P` = พารามิเตอร์ workflow, `$F.{"Facade","key"}` = โหลดเอกสาร/master, `$VG` = system parameter — ดู `../calculations/04-expression-language.md`
+
+## สูตรเติมค่า #1 — ต้นทาง `Inbounddelivery`
+
+- **ตารางลูก `AttachItem`** (คัดลอกทั้งตาราง)
+- **ตารางลูก `DistributecostcenterItem`** (คัดลอกทั้งตาราง)
+- **ตารางลูก `MaterialItem`** ← แถวต้นทาง = `QUERYDATA("select DISTINCT C.txno, C.collection_type, C.status, D.detailorderno from inbounddeliveryinbounddelivery A, inbounddeliveryinbounddeliverymaterialitem B, popo C, popomaterialitem D where A.ID=B.inbounddeliveryID and B.flow_refdocno=C.txNo and D.poID=C.ID and A.txNo='"+$P.{"txNo"}+"'","")` 
+  - กลุ่ม `1` — order-no `1` ; condition `($ITEM.getString("STATUS").equals("active2") \|\| $ITEM.getString("STATUS").equals("successAP2") \|\| $ITEM.getString("STATUS").equals("active2P") \|\| $ITEM.getString("STATUS").equals("successAP2P"))&&$ITEM.getInt("detailorderno")==$DESTITEM.getInt("flow_refdetailorderno")&&$ITEM.getString("txno").equals($DESTITEM.getString("flow_refdocno"))` ; condition-type `update` ; lookup `nolookup` ; cache-lookup `no`
+
+| ฟิลด์ | สูตร (process-expression) | default | data-from |
+|---|---|---|---|
+| status |  | `0` |  |
+
+
+## schema ปลายทาง (เฉพาะฟิลด์ที่ไม่ได้คัดลอกชื่อตรงตัว)
+
+**หัวเอกสาร**
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| branchID | (ชื่อเดียวกัน) |  | Y | reference=branchbranch referenceName=branch |
+| branchCode | (ชื่อเดียวกัน) |  | Y | reference=branchbranch referenceName=branch |
+| branchName | (ชื่อเดียวกัน) |  | Y | reference=branchbranch referenceName=branch |
+| movementtypeID | (ชื่อเดียวกัน) |  | Y | reference=movementtypemovementtype referenceName=movementtype |
+| movementtypeCode | (ชื่อเดียวกัน) |  | Y | reference=movementtypemovementtype referenceName=movementtype |
+| movementtypeName | (ชื่อเดียวกัน) |  | Y | reference=movementtypemovementtype referenceName=movementtype |
+| createbyID | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| createbyCode | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| createbyName | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| currencyID | (ชื่อเดียวกัน) |  |  | reference=currencycurrency referenceName=currency |
+| currencyCode | (ชื่อเดียวกัน) |  |  | reference=currencycurrency referenceName=currency |
+| currencyName | (ชื่อเดียวกัน) |  |  | reference=currencycurrency referenceName=currency |
+| marketlistID | (ชื่อเดียวกัน) |  |  | reference=marketlistmarketlist referenceName=marketlist |
+| marketlistCode | (ชื่อเดียวกัน) |  |  | reference=marketlistmarketlist referenceName=marketlist |
+| marketlistName | (ชื่อเดียวกัน) |  |  | reference=marketlistmarketlist referenceName=marketlist |
+| businesspartnerID | (ชื่อเดียวกัน) |  | Y | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| businesspartnerCode | (ชื่อเดียวกัน) |  | Y | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| businesspartnerName | (ชื่อเดียวกัน) |  | Y | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| vat_businesspartnerID | (ชื่อเดียวกัน) |  | Y | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| vat_businesspartnerCode | (ชื่อเดียวกัน) |  | Y | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| vat_businesspartnerName | (ชื่อเดียวกัน) |  | Y | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| storagelocationID | (ชื่อเดียวกัน) |  | Y | reference=storagelocationstoragelocation referenceName=storagelocation |
+| storagelocationCode | (ชื่อเดียวกัน) |  | Y | reference=storagelocationstoragelocation referenceName=storagelocation |
+| storagelocationName | (ชื่อเดียวกัน) |  | Y | reference=storagelocationstoragelocation referenceName=storagelocation |
+| deliveryplaceID | (ชื่อเดียวกัน) |  | Y | reference=deliveryplacedeliveryplace referenceName=deliveryplace |
+| deliveryplaceCode | (ชื่อเดียวกัน) |  | Y | reference=deliveryplacedeliveryplace referenceName=deliveryplace |
+| deliveryplaceName | (ชื่อเดียวกัน) |  | Y | reference=deliveryplacedeliveryplace referenceName=deliveryplace |
+| document_categoryID | (ชื่อเดียวกัน) |  |  | reference=documentcategorydocumentcategory referenceName=documentcategory |
+| document_categoryCode | (ชื่อเดียวกัน) |  |  | reference=documentcategorydocumentcategory referenceName=documentcategory |
+| document_categoryName | (ชื่อเดียวกัน) |  |  | reference=documentcategorydocumentcategory referenceName=documentcategory |
+| departmentID | (ชื่อเดียวกัน) |  |  | reference=departmentdepartment referenceName=department |
+| departmentCode | (ชื่อเดียวกัน) |  |  | reference=departmentdepartment referenceName=department |
+| departmentName | (ชื่อเดียวกัน) |  |  | reference=departmentdepartment referenceName=department |
+
+**MaterialItem** — refMasterField=INBOUNDDELIVERYID
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| material_categoryID | (ชื่อเดียวกัน) |  |  | reference=materialcategorymaterialcategory referenceName=materialcategory |
+| material_categoryCode | (ชื่อเดียวกัน) |  |  | reference=materialcategorymaterialcategory referenceName=materialcategory |
+| material_categoryName | (ชื่อเดียวกัน) |  |  | reference=materialcategorymaterialcategory referenceName=materialcategory |
+| materialID | (ชื่อเดียวกัน) |  | Y | reference=materialmaterial referenceName=material |
+| materialCode | (ชื่อเดียวกัน) |  | Y | reference=materialmaterial referenceName=material |
+| materialName | (ชื่อเดียวกัน) |  | Y | reference=materialmaterial referenceName=material |
+| order_unitID | (ชื่อเดียวกัน) |  | Y | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| order_unitCode | (ชื่อเดียวกัน) |  | Y | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| order_unitName | (ชื่อเดียวกัน) |  | Y | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| businesspartnerID | (ชื่อเดียวกัน) |  |  | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| businesspartnerCode | (ชื่อเดียวกัน) |  |  | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| businesspartnerName | (ชื่อเดียวกัน) |  |  | reference=businesspartnerbusinesspartner referenceName=businesspartner |
+| branchID | (ชื่อเดียวกัน) |  |  | reference=branchbranch referenceName=branch |
+| branchCode | (ชื่อเดียวกัน) |  |  | reference=branchbranch referenceName=branch |
+| branchName | (ชื่อเดียวกัน) |  |  | reference=branchbranch referenceName=branch |
+| request_departmentID | (ชื่อเดียวกัน) |  |  | reference=departmentdepartment referenceName=department |
+| request_departmentCode | (ชื่อเดียวกัน) |  |  | reference=departmentdepartment referenceName=department |
+| request_departmentName | (ชื่อเดียวกัน) |  |  | reference=departmentdepartment referenceName=department |
+| handling_unitID | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| handling_unitCode | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| handling_unitName | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| weight_unitID | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| weight_unitCode | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| weight_unitName | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| stockstatusID | (ชื่อเดียวกัน) |  |  | reference=stockstatusstockstatus referenceName=stockstatus |
+| stockstatusCode | (ชื่อเดียวกัน) |  |  | reference=stockstatusstockstatus referenceName=stockstatus |
+| stockstatusName | (ชื่อเดียวกัน) |  |  | reference=stockstatusstockstatus referenceName=stockstatus |
+| batchnumberID | (ชื่อเดียวกัน) |  |  | reference=batchnumberbatchnumber referenceName=batchnumber |
+| batchnumberCode | (ชื่อเดียวกัน) |  |  | reference=batchnumberbatchnumber referenceName=batchnumber |
+| batchnumberName | (ชื่อเดียวกัน) |  |  | reference=batchnumberbatchnumber referenceName=batchnumber |
+| serialnumberID | (ชื่อเดียวกัน) |  |  | reference=serialnumberserialnumber referenceName=serialnumber |
+| serialnumberCode | (ชื่อเดียวกัน) |  |  | reference=serialnumberserialnumber referenceName=serialnumber |
+| serialnumberName | (ชื่อเดียวกัน) |  |  | reference=serialnumberserialnumber referenceName=serialnumber |
+| storagelocationID | (ชื่อเดียวกัน) |  |  | reference=storagelocationstoragelocation referenceName=storagelocation |
+| storagelocationCode | (ชื่อเดียวกัน) |  |  | reference=storagelocationstoragelocation referenceName=storagelocation |
+| storagelocationName | (ชื่อเดียวกัน) |  |  | reference=storagelocationstoragelocation referenceName=storagelocation |
+| stocktypeID | (ชื่อเดียวกัน) |  |  | reference=stocktypestocktype referenceName=stocktype |
+| stocktypeCode | (ชื่อเดียวกัน) |  |  | reference=stocktypestocktype referenceName=stocktype |
+| stocktypeName | (ชื่อเดียวกัน) |  |  | reference=stocktypestocktype referenceName=stocktype |
+| itemcategoryID | (ชื่อเดียวกัน) |  | Y | reference=itemcategoryitemcategory referenceName=itemcategory |
+| itemcategoryCode | (ชื่อเดียวกัน) |  | Y | reference=itemcategoryitemcategory referenceName=itemcategory |
+| itemcategoryName | (ชื่อเดียวกัน) |  | Y | reference=itemcategoryitemcategory referenceName=itemcategory |
+| request_personID | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| request_personCode | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| request_personName | (ชื่อเดียวกัน) |  |  | reference=employeeemployee referenceName=employee |
+| base_cost_unitID | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| base_cost_unitCode | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+| base_cost_unitName | (ชื่อเดียวกัน) |  |  | reference=unitofmeasureunitofmeasure referenceName=unitofmeasure |
+
+**DistributecostcenterItem** — refMasterField=INBOUNDDELIVERYID
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| costcenterID | (ชื่อเดียวกัน) |  |  | reference=costcentercostcenter referenceName=costcenter |
+| costcenterCode | (ชื่อเดียวกัน) |  |  | reference=costcentercostcenter referenceName=costcenter |
+| costcenterName | (ชื่อเดียวกัน) |  |  | reference=costcentercostcenter referenceName=costcenter |
+
+**AttachItem** — refMasterField=INBOUNDDELIVERYID
+
+| ฟิลด์ปลายทาง | ค่าตาม schema | default | บังคับ | อื่นๆ |
+|---|---|---|---|---|
+| attachfiletypeID | (ชื่อเดียวกัน) |  |  | reference=attachfiletypeattachfiletype referenceName=attachfiletype |
+| attachfiletypeCode | (ชื่อเดียวกัน) |  |  | reference=attachfiletypeattachfiletype referenceName=attachfiletype |
+| attachfiletypeName | (ชื่อเดียวกัน) |  |  | reference=attachfiletypeattachfiletype referenceName=attachfiletype |

@@ -8,10 +8,18 @@ description: แผนที่โครงสร้างระบบ Triple Sa
 ข้อมูลทั้งหมดมาจากซอร์สจริง (อ่านอย่างเดียว) วันที่ **2026-12-18** — ดึงจากเครื่อง dev 233 ด้วย `git archive HEAD` (ไม่เขียนอะไรบน 233)
 ระบบเดิมถูกแก้หลังวันนี้ = ข้อมูลอาจเก่า → ดึงใหม่ตาม "วิธีดึงซอร์ส" ด้านล่าง แล้วเทียบ commit
 
-**เอกสารเต็มอยู่ที่ `C:\git\triplesales-api\docs\legacy-crm\`** (ยังไม่ commit) · **สำเนา snapshot 18 ธ.ค. ทั้งชุดอยู่ที่ `references/legacy-crm/`** (ใช้เมื่อไฟล์ใน repo หาย · ถ้าแก้เอกสาร แก้ต้นฉบับใน repo แล้วคัดลอกมาทับ)
+**เอกสารเต็มติดมากับ skill นี้ที่ `references/legacy-crm/`** (15 ไฟล์ · 4.9 MB · snapshot 18 ธ.ค. 2569) → ใช้ได้ทุกเครื่องที่คัดลอกโฟลเดอร์ skill ไป
+ต้นฉบับที่แก้ได้อยู่ใน repo triplesales-api `docs/legacy-crm/` (เครื่องเดิม `C:\git\triplesales-api\docs\legacy-crm\` · ยังไม่ commit ณ 18 ธ.ค.) · มีทั้งสองที่ = ใช้ตัวที่ใหม่กว่า · แก้เอกสาร = แก้ต้นฉบับแล้วคัดลอกมาทับ `references/legacy-crm/`
+
+## ใช้บนเครื่องใหม่
+- **คัดลอก**: ทั้งโฟลเดอร์ `~/.claude/skills/triplesales-crm-structure/` (มี `SKILL.md` + `references/`) ไปไว้ที่ `~/.claude/skills/` ของเครื่องใหม่ · แค่นี้อ่าน/ตอบ/ออกแบบจากเอกสารได้ครบ ไม่ต้องต่ออะไร
+- **ที่ไม่ติดไปด้วย**: ซอร์สสำเนา 7 repo (`<scratch>\legacy-src\` เป็นโฟลเดอร์ชั่วคราวของเครื่องเดิม) · repo `triple_sales_web` / `triple_sales_mobile` · เอกสารวิเคราะห์ ต.ค. → ต้องการเทียบโค้ด/เติมเอกสาร ให้ดึงซอร์สใหม่ตาม "วิธีดึงซอร์ส"
+- **ดึงซอร์สใหม่ต้องมี**: alias SSH `red233` ใน `~/.ssh/config` (`HostName` = เครื่อง 233 ใน LAN ออฟฟิศ · `User` = บัญชีของผู้ใช้ · `IdentitiesOnly yes`) + key ที่ 233 ยอมรับ (ห้ามคัดลอก key ลง skill / แชท) · ต้องอยู่ในเครือข่ายเดียวกับ 233 หรือ VPN
+- **สร้างระบบใหม่ต้องมีเพิ่ม**: repo `triplesales-api` (branch `develop-urgent`) + CLAUDE.md + `docs/guide/` + `docs/standards/` ของ repo นั้น · ฐาน DEV / Vault / Keycloak DEV ตามที่ CLAUDE.md ระบุ — skill นี้ให้แค่ "ของเดิมทำอะไร" ไม่ใช่โค้ดหรือสเปกที่ตัดสินแล้ว
+- path แบบ `C:\...` ในไฟล์นี้และในเอกสาร = ของเครื่องเดิม · เครื่องใหม่ให้แทนด้วยที่อยู่จริง
 
 ## Step 0 (ทุกครั้ง)
-1. อ่าน `C:\git\triplesales-api\docs\legacy-crm\00-README.md` → ดูว่าไฟล์ไหนเขียนเสร็จแล้ว (✅) ไฟล์ไหนยังค้าง (⏳)
+1. อ่าน `references/legacy-crm/00-README.md` (หรือต้นฉบับใน repo ถ้ามีและใหม่กว่า) → สารบัญ + สถานะแต่ละไฟล์
 2. อ่านหัวข้อ **โน้ต** ด้านล่างให้ครบก่อนตอบ/ออกแบบ
 3. คำถามที่เอกสารยังไม่มี → อ่านซอร์สในสำเนา (ข้อ "ซอร์สอยู่ไหน") แล้ว**เติมกลับเข้าเอกสาร** ตาม `references/doc-briefs.md`
 
@@ -29,7 +37,7 @@ description: แผนที่โครงสร้างระบบ Triple Sa
 | web Angular | `triplesale/triple_sales_web` `develop-v3` | — | `C:\git\triple_sales_web` (repo ใช้งานของ user · อ่านอย่างเดียว) |
 | mobile Flutter | `triplesale/triple_sales_mobile` | — | `C:\git\triple_sales_mobile` |
 
-`<scratch>` = `C:\Users\Dev\AppData\Local\Temp\claude\471dfc7fa17db752\8dc14c17-4009-48c3-98a8-9aa1446e064b\scratchpad` (อาจถูกลบ → ดึงใหม่)
+`<scratch>` = โฟลเดอร์ชั่วคราวของ session ที่สำรวจ (เครื่องเดิม `C:\Users\Dev\AppData\Local\Temp\claude\471dfc7fa17db752\8dc14c17-4009-48c3-98a8-9aa1446e064b\scratchpad`) · ถูกลบได้ทุกเมื่อ และไม่มีบนเครื่องอื่น → ดึงใหม่ลงโฟลเดอร์ไหนก็ได้ แล้วเทียบ commit กับที่ระบุใน `references/legacy-crm/01-topology-and-repos.md` (ตาราง repo · เช่น crm `7c282c0` · sm `a1ba378` · ai `f930d34`)
 
 ### วิธีดึงซอร์ส (อ่านอย่างเดียว)
 เครื่องนี้ **clone จาก GitLab ไม่ได้** (บัญชีไม่มีสิทธิ์ repo พวกนี้ → "project could not be found") ให้ stream จาก 233 แทน — ใช้ **Bash tool** (PowerShell pipe ทำไฟล์ binary พัง):
@@ -113,9 +121,9 @@ ssh red233 "git -c safe.directory=* -C D:/Dev-Project/CRM_PROJECT/Service/triple
 
 ## เริ่มอ่านตรงไหน
 
-| อยากรู้ | ไฟล์ (ใน `C:\git\triplesales-api\docs\legacy-crm\`) |
+| อยากรู้ | ไฟล์ (ใน `references/legacy-crm/` · ต้นฉบับ repo `docs/legacy-crm/`) |
 |---|---|
-| มี service อะไร พอร์ต ที่อยู่ repo branch | `01-topology-and-repos.md` (สำเนา: `references/01-topology-and-repos.md`) |
+| มี service อะไร พอร์ต ที่อยู่ repo branch | `01-topology-and-repos.md` |
 | login / session / role / สิทธิ์หน้า-ปุ่ม | `10-auth-session-permission.md` |
 | โอกาสขาย (lead) ทุก endpoint + สถานะ + สูตร | `11-opportunity-lead.md` |
 | ลูกค้า / การติดต่อ / ปฏิทิน | `12-prospect-contact-activity-schedule.md` |
@@ -137,9 +145,22 @@ ssh red233 "git -c safe.directory=* -C D:/Dev-Project/CRM_PROJECT/Service/triple
 - "โมดูล X เดิมทำอะไรได้บ้าง" → ไฟล์ของโมดูล + `40-frontends-web-mobile.md` (ตารางโมดูล) + ส่วน checklist ท้ายไฟล์
 - "endpoint/หน้านี้คำนวณยังไง" → grep ชื่อ path ในไฟล์ 11–14/20 → ถ้าไม่มี อ่านซอร์ส `sm/src/main/java/com/crm/ace/triplesale/...` (controller → service → repository) แล้วเติมเอกสาร
 - "AI hub ทำยังไง" → `30-ai-hub.md` (เครื่องมือ 72 ตัว · สูตรค่าใช้จ่าย · โควตา) · ภาพรวมย่อในโน้ตข้อ 12
+- "ขึ้นระบบใหม่ครบทุกโมดูลได้ไหม" → ตอบตามตารางด้านล่าง ห้ามบอกว่าครบถ้ายังมีช่องว่าง
+
+### ความพร้อมต่อโมดูล (ตารางโมดูล 50 แถวใน `40-frontends-web-mobile.md` ส่วน 4)
+
+| กลุ่ม | ราว | ใช้ skill เป็นต้นแบบได้แค่ไหน |
+|---|---|---|
+| ทำงานจริงในระบบเดิม (login · ลูกค้า · โอกาสขาย · การติดต่อ · ปฏิทิน · RV · เอกสารสินเชื่อ · drilldown · แชท · chatbot · AI HUB · AI แปล) | 31 | ได้ — ระดับ endpoint · SQL · สูตร · ข้อผิดของเดิม |
+| มีอยู่แล้วในระบบใหม่ (Lead คำใหม่ · Waitlist · Forecast · Smart Doc · ผู้ช่วยพนักงาน) | 5 | ไม่ต้องใช้ — ดู repo triplesales-api |
+| mock / ไม่เคยทำจริง (promotion · แผนเดินตลาด · แต้ม · role admin · เช็คอิน · คลังสินค้า · push · ฟอร์ม QT/BK/OB/AQ/AD …) | 11 | ไม่ได้ — ต้องให้ BA ออกแบบใหม่ |
+| บางส่วน (คำร้อง JDBC ตรง · ตั้งค่าองค์กร/พนักงานอยู่ใน O2O · QR LINE) | 3 | ได้บางส่วน |
+
+ช่องว่างที่เอกสารเติมไม่ได้ (ไม่มีซอร์ส): สูตร KPI dashboard บริษัท/Sun (`dashboard-triplesale-service`) · `.jrxml` รายงาน 15 รหัส (อยู่บน Jasper server ERP `reportdefault/CRMG/...` · ค้น repo red ERP บนเครื่องเดิมแล้วไม่พบ 18 ธ.ค.) · DDL ตารางหลัก (O2O สร้าง) · ฝั่ง O2O/ERP · branch auth `feat/login-requires-org-selection-multibranch` ยังไม่ดึง
 - ตอบเสมอว่าข้อมูลมาจากวันที่สำรวจ และแยก "เห็นในโค้ด" กับ "อนุมาน"
 
 ## บันทึกการเปลี่ยนแปลง
 
 - 2026-12-18: สร้าง skill · ดึงซอร์ส 7 repo · เขียน `00-README.md`, `01-topology-and-repos.md` · สั่งผู้ช่วย 10 ตัวเขียนไฟล์ 10–40 แต่หยุดหมดเพราะโควตาใช้งานรายสัปดาห์เต็ม (รีเซ็ต 21 ธ.ค. 01:00) → ยังไม่มีไฟล์ 10–40
 - 2026-12-18 (รอบ 2 · user รีเซ็ตโควตา): ผู้ช่วยเขียนไฟล์ 10–40 ครบ 13 ไฟล์ · ผู้ตรวจสุ่มเทียบซอร์สทุกไฟล์ แก้ 2 จุด (ไฟล์ 11 ค่า `permission.enforce` · ไฟล์ 19 จำนวน migration 37→36) · เพิ่มหัวข้อ "ข้อค้นพบจากเอกสารเต็ม" · สำเนาเอกสารทั้งชุดเก็บใน `references/legacy-crm/` (snapshot · ต้นฉบับอยู่ใน repo triplesales-api ยังไม่ commit)
+- 2026-12-18 (รอบ 3): ทำให้ใช้บนเครื่องใหม่ได้ — ชี้เอกสารไปที่ `references/legacy-crm/` เป็นหลัก · เพิ่มหัวข้อ "ใช้บนเครื่องใหม่" + ตาราง "ความพร้อมต่อโมดูล" · `references/01-topology-and-repos.md` ซ้ำกับใน `legacy-crm/` (เหมือนกันทุกตัวอักษร)

@@ -1,0 +1,1535 @@
+# Inbounddelivery — Inbound Data / ใบส่งคืนสืนค้า (IB5)
+
+| รายการ | ค่า |
+|---|---|
+| ชนิด (model-type) | transaction |
+| controller (EJB facade) | InbounddeliveryFacade |
+| โมดูล | PC |
+| ตารางหลัก | `inbounddeliveryinbounddelivery` (UAT ~41 แถว) |
+| รุ่นย่อย (businessdocumentextend) | IB,IB5,Inbounddelivery |
+| ใช้ใน BP | API_PC_001_INB, API_PC_002_INB2, API_PC_002_INB2_2, API_PC_002_INB2_2_NEW, API_PC_002_INB2_NEW, API_PC_002_INB5, API_PC_002_INB5_NEW, API_SD_002_SaleOrder, GEN_PC_005, GEN_PC_005_Inbound, GEN_PC_006, GEN_PC_Purchase4 |
+
+## ฟิลด์และคอลัมน์ DB
+
+คอลัมน์: ฟิลด์ (ชื่อใน model) · ชนิด Java · คอลัมน์ DB จริง (type/null/default/key) · ชื่อบนหน้าจอ (ไทย / อังกฤษ) · รูปแบบ UI · บังคับ · ตัวเลือก/สูตร onblur — ช่องว่าง = ไม่มีค่า
+
+### (หัวเอกสาร) — `inbounddeliveryinbounddelivery` (UAT ~41 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| ID | Integer | int | NO |  | PRI |  |  |  |  |
+| activityID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| status | String | varchar(25) | NO |  | MUL | สถานะ / status | labelTextL |  |  |
+| securityaccesskey | String | varchar(50) | NO |  |  | คีย์ล็อค / SecurityaccessKey | text |  |  |
+| txType | String | varchar(20) | YES |  | MUL | ประเภทเอกสาร | labelTextLH |  |  |
+| txNo | String | varchar(50) | YES |  | UNI | เลขที่ | labelTextLH |  | opt: txNo |
+| txDate | Date | date | YES |  | MUL | วันที่เอกสาร | labelDate |  |  |
+| refDocNo | String | varchar(50) | NO |  |  | เลขที่เอกสารอ้างอิง | labelTextLH |  |  |
+| refDocDate | Date | date | YES |  |  | วันที่เอกสารอ้างอิง | labelDate |  |  |
+| remark | String | text | YES |  |  | หมายเหต / Remark | textarea |  |  |
+| isConfirm | Boolean | char(1) | YES | N |  |  |  |  |  |
+| confirmBy | Integer | decimal(10,0) | YES | 0 |  |  |  |  |  |
+| confirmTime | Timestamp | timestamp | NO | CURRENT_TIMESTAMP |  |  |  |  |  |
+| isApprove | Boolean | char(1) | YES | N |  |  |  |  |  |
+| approveBy | Integer | decimal(10,0) | YES | 0 |  |  |  |  |  |
+| approveTime | Timestamp | timestamp | NO | CURRENT_TIMESTAMP |  |  |  |  |  |
+| araptype | String | varchar(64) | NO |  |  | ประเภทการตั้งหนี้ / paymenttype | select |  | opt: araptype |
+| user_define_status | String | varchar(250) | NO |  |  | สถานะส่งอนุมัติ / user_define_status | select |  | opt: user_define_status |
+| vat_type | Integer | decimal(10,0) | NO | 0 |  | รูปแบบการคิดภาษีมูลค่าเพิ่ม / vat_type | select |  | opt: vat_type |
+| exchange_rate | Double | decimal(21,5) | NO | 0.00000 |  | อัตราแลกเปลี่ยน / exchange_rate | labelNumber2pR |  |  |
+| extra_discount_value | String | varchar(64) | NO |  |  | ส่วนลดท้ายบิล (ระบุ) / extra_discount_value | text |  |  |
+| credit_term | Integer | decimal(10,0) | NO | 0 |  | เครดิตเทอม / credit_term | textNumber |  |  |
+| duedate | Date | date | NO |  | MUL | วันที่ครบกำหนด / duedate | textDate |  |  |
+| approve_remark | String | text | NO |  |  | หมายเหตุการอนุมัติ / approve_remark | textarea |  |  |
+| projectno | String | varchar(64) | NO |  |  | ProjectNo / projectno | text |  |  |
+| internalorder | String | varchar(64) | NO |  |  | InternalOrder / internalorder | text |  |  |
+| distribute_cost | String | varchar(64) | NO |  |  | ปันส่วนต้นทุน / distribute_cost | select |  | opt: distribute_cost |
+| internal_refdoctype | String | varchar(20) | YES |  |  | ประเภทใบเอกสารอ้างอิงภายใน / internal_refdoctype | text |  |  |
+| internal_refdocno | String | varchar(50) | YES |  |  | เลขที่เอกสารอ้างอิงภายใน / internal_refdocno | text |  |  |
+| external_refdoctype | String | varchar(64) | NO |  |  | ประเภทใบเอกสารอ้างอิงภายนอก / external_refdoctype | text |  |  |
+| external_refdocno | String | varchar(64) | NO |  |  | เลขที่เอกสารอ้างอิงภายนอก / external_refdocno | text |  |  |
+| external_refdocdate | Date | date | NO |  |  | วันที่เอกสารอ้างอิงภายนอก / external_refdocdate | textDate |  |  |
+| businesspartner_taxid | String | varchar(64) | NO |  |  | เลขประจำตัวผู้เสียภาษี / businesspartner_taxid | labelTextL |  |  |
+| businesspartner_vatbranch | String | text | NO |  |  | สาขาจดทะเบียน / businesspartner_vatbranch | labelTextL |  |  |
+| businesspartner_tel | String | varchar(64) | NO |  |  | เบอร์โทร / businesspartner_tel | text |  |  |
+| businesspartner_address | String | text | NO |  |  | ที่อยู่คู่ค้า / businesspartner_address | textarea |  |  |
+| businesspartner_city | String | varchar(64) | NO |  |  | จังหวัด / businesspartner_city | text |  |  |
+| businesspartner_zipcode | String | varchar(64) | NO |  |  | รหัสไปรษณีย์ / businesspartner_zipcode | text |  |  |
+| businesspartner_country | String | varchar(64) | NO |  |  | ประเทศ / businesspartner_country | text |  |  |
+| vat_businesspartner_name | String | varchar(64) | NO |  |  | ชื่อคู่ค้า / vat_businesspartner_name | text |  |  |
+| vat_businesspartner_taxid | String | varchar(64) | NO |  |  | เลขประจำตัวผู้เสียภาษี / vat_businesspartner_taxid | text |  |  |
+| vat_businesspartner_vatbranch | String | text | NO |  |  | สาขาจดทะเบียน / vat_businesspartner_vatbranch | text |  |  |
+| vat_businesspartner_address | String | text | NO |  |  | ที่อยู่คู่ค้า / vat_businesspartner_address | textarea |  |  |
+| vat_businesspartner_city | String | varchar(64) | NO |  |  | จังหวัด / vat_businesspartner_city | text |  |  |
+| vat_businesspartner_zipcode | String | varchar(64) | NO |  |  | รหัสไปรษณีย์ / vat_businesspartner_zipcode | text |  |  |
+| vat_businesspartner_country | String | varchar(64) | NO |  |  | ประเทศ / vat_businesspartner_country | text |  |  |
+| vat_businesspartner_tel | String | varchar(64) | NO |  |  | เบอร์โทร / vat_businesspartner_tel | text |  |  |
+| contact_addressbook_name | String | varchar(64) | NO |  |  | ชื่อผู้ติดต่อ / contact_addressbook_name | text |  |  |
+| contact_position | String | varchar(64) | NO |  |  | ตำแหน่ง / contact_position | text |  |  |
+| contact_addressbook_address | String | text | NO |  |  | ที่อยู่ผู้ติดต่อ / contact_addressbook_address | textarea |  |  |
+| contact_addressbook_tel | String | varchar(64) | NO |  |  | เบอร์โทรผู้ติดต่อ / contact_addressbook_tel | text |  |  |
+| depstatus | String | varchar(50) | YES |  |  | สถานะหน่วยงาน / depstatus | select |  | opt: depstatus |
+| amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลด / amount | textNumber2p |  |  |
+| discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดรายการ / discount_amount | textNumber2p |  |  |
+| extra_discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดท้ายบิล / extra_discount_amount | textNumber2p |  |  |
+| prevoius_discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดเพิ่มเติมเอกสารก่อนหน้า / prevoius_discount_amount | textNumber2p |  |  |
+| netamount_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนภาษี / netamount_before_vat | labelNumber2pR |  |  |
+| vat_amount | Double | decimal(21,5) | NO | 0.00000 |  | ภาษีมูลค่าเพิ่ม / vat_amount | labelNumber2pR |  |  |
+| netamount_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินสุทธิหลังภาษีมูลค่าเพิ่ม / netamount_after_vat | labelNumber2pR |  |  |
+| payment_fee_amount | Double | decimal(21,5) | NO | 0.00000 |  | ค่าธรรมเนียม / payment_fee_amount | textNumber2p |  |  |
+| payment_medium_amount | Double | decimal(21,5) | NO | 0.00000 |  | ยอดชำระครั้งนี้ / payment_medium_amount | textNumber2p |  |  |
+| purchase_discount_value | String | varchar(64) | NO |  |  | ส่วนลดเงินสด(ระบุ) / purchase_discount_value | text |  |  |
+| purchase_discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดเงินสด / purchase_discount_amount | textNumber2p |  |  |
+| cur_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลดตามสกุลเงิน / cur_amount | textNumber2p |  |  |
+| cur_discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดตามสกุลเงิน / cur_discount_amount | textNumber2p |  |  |
+| cur_netamount_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนภ่ษี ตามสกุลเงิน / cur_netamount_before_vat | textNumber2p |  |  |
+| cur_vat_amount | Double | decimal(21,5) | NO | 0.00000 |  | ภาษีมูลค่าเพิ่มตามสกุลเงิน / cur_vat_amount | textNumber2p |  |  |
+| cur_netamount_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินสุทธิหลังภาษีมูลค่าเพิ่มตามสกุลเงิน / cur_netamount_after_vat | textNumber2p |  |  |
+| vat_base_amount_exclude | Double | decimal(21,5) | NO | 0.00000 |  | vat_base_amount_exclude / vat_base_amount_exclude | textNumber2p |  |  |
+| vat_base_amount_include | Double | decimal(21,5) | NO | 0.00000 |  | vat_base_amount_include / vat_base_amount_include | textNumber2p |  |  |
+| user_owner | String | varchar(64) | NO |  |  | รหัสผู้ใช้งาน / user_owner | text |  |  |
+| role_owner | String | varchar(64) | NO |  |  | สิทธิผู้ใช้งาน / role_owner | text |  |  |
+| createtime | Timestamp | timestamp | NO | CURRENT_TIMESTAMP |  | เวลาที่สร้างเอกสาร / createtime | textDateTimeHMS |  |  |
+| user_destination | String | varchar(64) | NO |  |  | รหัสผู้ใช้งานปลายทาง / user_destination | text |  |  |
+| role_destination | String | varchar(64) | NO |  |  | สิทธิผู้ใช้งานปลายทาง / role_destination | text |  |  |
+| txdatetime | Timestamp | timestamp | NO | CURRENT_TIMESTAMP |  | วันที่เวลาเอกสาร / txdatetime | textDateTimeHMS |  |  |
+| company_buyprice | Double | decimal(21,5) | NO | 0.00000 |  | ราคาทองรูปพรรณรับซื้อคืน 96.5 / company_buyprice | textNumber2p |  |  |
+| company_sellprice | Double | decimal(21,5) | NO | 0.00000 |  | ราคาทองแท่งขายออก 96.5 / company_sellprice | textNumber2p |  |  |
+| init_type | String | varchar(64) | NO |  |  | reference จากเอกสารอื่น / init_type | select |  | opt: init_type |
+| flow_refdoctype | String | varchar(20) | YES |  | MUL | ประเภทเอกสารต้นทาง / flow_refdoctype | text |  |  |
+| flow_refdocno | String | varchar(50) | YES |  | MUL | เลขที่เอกสารต้นทาง / flow_refdocno | labelTextL |  |  |
+| parent_refdoctype | String | varchar(20) | YES |  |  | ประเภทใบเอกสารอ้างอิงฐาน / parent_refdoctype | text |  |  |
+| parent_refdocno | String | varchar(50) | YES |  |  | เลขที่เอกสารอ้างอิงฐาน / parent_refdocno | text |  |  |
+| doc_control_no | String | varchar(250) | NO |  |  | หมายเลขคุมเอกสาร / doc_control_no | text |  |  |
+| businesspartner_type | String | varchar(64) | NO |  |  | ประเภทคู่ค้า / businesspartner_type | text |  |  |
+| is_vat | String | varchar(64) | NO |  |  | จดทะเบียนภาษี / is_vat | text |  |  |
+| acc_formularID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| acc_formularCode | String | varchar(250) | NO |  |  | คู่บัญชี / acc_formular | text |  |  |
+| acc_formularName | String | varchar(250) | NO |  |  |  |  |  |  |
+| currencyID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| currencyCode | String | varchar(50) | YES |  |  | รหัสสกุลเงิน / currencyCode | labelTextL |  |  |
+| currencyName | String | varchar(64) | NO |  |  | ชื่อสกุลเงิน / currencyName | labelTextL |  |  |
+| businesspartnerID | Integer | decimal(10,0) | NO | 0 |  |  |  | Y |  |
+| businesspartnerCode | String | varchar(50) | YES |  | MUL | รหัสคู่ค้า / businesspartnerCode | labelTextL | Y |  |
+| businesspartnerName | String | varchar(64) | NO |  | MUL | ชื่อคู่ค้า / businesspartnerName | labelTextL | Y |  |
+| vat_businesspartnerID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| vat_businesspartnerCode | String | varchar(50) | YES |  | MUL | คู่ค้า / vat_businesspartner | text |  |  |
+| vat_businesspartnerName | String | varchar(64) | NO |  | MUL |  |  |  |  |
+| document_categoryID | Integer | decimal(10,0) | NO | 0 |  |  |  | Y |  |
+| document_categoryCode | String | varchar(50) | YES |  |  | รหัสประเภทรายการย่อย / document_categoryCode | labelTextL | Y |  |
+| document_categoryName | String | varchar(64) | NO |  |  | ชื่อประเภทรายการย่อย / document_categoryName | labelTextL | Y |  |
+| storagelocationID | Integer | decimal(10,0) | NO | 0 | MUL |  |  | Y |  |
+| storagelocationCode | String | varchar(50) | YES |  | MUL | รหัสคลังสินค้า / storagelocationCode | labelTextL | Y |  |
+| storagelocationName | String | varchar(64) | NO |  |  | ชื่อคลังสินค้า / storagelocationName | labelTextL | Y |  |
+| deliveryplaceID | Integer | decimal(10,0) | NO | 0 |  |  |  | Y |  |
+| deliveryplaceCode | String | varchar(50) | YES |  |  | รหัสจุดรับสินค้า / deliveryplaceCode | labelTextL | Y |  |
+| deliveryplaceName | String | varchar(64) | NO |  |  | ชื่อจุดรับสินค้า / deliveryplaceName | labelTextL | Y |  |
+| departmentID | Integer | decimal(10,0) | NO | 0 |  |  |  | Y |  |
+| departmentCode | String | varchar(50) | YES |  |  | แผนก / department | text | Y |  |
+| departmentName | String | varchar(64) | NO |  |  |  |  | Y |  |
+| businessentityID | Integer | varchar(255) | YES |  |  |  |  |  |  |
+| businessentityCode | String | varchar(255) | YES |  |  | นิติบุคคล / businessentity | text |  |  |
+| businessentityName | String | varchar(255) | YES |  |  |  |  |  |  |
+| costcenterID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| costcenterCode | String | varchar(50) | YES |  |  | CostCenter / costcenter | text |  |  |
+| costcenterName | String | varchar(64) | NO |  |  |  |  |  |  |
+| movementtypeID | Integer | decimal(10,0) | NO | 0 | MUL |  |  | Y |  |
+| movementtypeCode | String | varchar(50) | YES |  | MUL | รหัสประเภทรายการ / movementtypeCode | labelTextL | Y |  |
+| movementtypeName | String | varchar(64) | NO |  | MUL | ชื่อประเภทรายการ / movementtypeName | labelTextL | Y |  |
+| branchID | Integer | decimal(10,0) | NO | 0 |  |  |  | Y |  |
+| branchCode | String | varchar(50) | YES |  |  | รหัสสาขา / branchCode | labelTextL | Y |  |
+| branchName | String | varchar(64) | NO |  | MUL | ชื่อสาขา / branchName | labelTextL | Y |  |
+| createbyID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| createbyCode | String | varchar(50) | NO |  |  | รหัสผู้จัดทำ / createbyCode | labelTextL |  |  |
+| createbyName | String | varchar(64) | NO |  | MUL | ชื่อผู้จัดทำ / createbyName | labelTextL |  |  |
+| marketlistID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| marketlistCode | String | varchar(50) | NO |  |  | รายการสินค้าซื้อประจำ / marketlist | text |  |  |
+| marketlistName | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `LOCKSTATUS` varchar(50), `CREATEBY` decimal(10,0), `REMOVESTATUS` varchar(50), `REFTYPE` varchar(50), `REFID` decimal(10,0), `SYSTEM_REF_DOCS` text, `SYSTEM_REF_DOCS_histry` text, `COLLECTION_TYPE` varchar(64), `COST_ASSIGNMENT` varchar(64), `REQUEST_PERSONCODE` varchar(50), `REQUEST_PERSONNAME` varchar(64), `PURCHASEGROUPID` decimal(10,0), `PURCHASEGROUPCODE` varchar(50), `REQUEST_PERSONID` decimal(10,0), `PURCHASEGROUPNAME` varchar(64), `DOCUMENTTYPE` varchar(64), `MODIFIEDTIMESTAMP` timestamp, `EXPORT_TIMESTAMP` timestamp, `EXPORT_STATUS` char(1), `SEND_STATUS` char(1)
+
+index: UNIQUE PRIMARY(id
+) · inbounddelivery_businesspartnerCode_idx(BUSINESSPARTNERCODE
+) · inbounddelivery_flowrefdocno_key(FLOW_REFDOCNO
+) · inbounddelivery_index_branchname(BRANCHNAME
+) · inbounddelivery_index_createbyname(CREATEBYNAME
+) · inbounddelivery_index_duedate(DUEDATE
+) · inbounddelivery_index_flow_refdoctype_flow_refdocno(FLOW_REFDOCTYPE
+,FLOW_REFDOCNO
+) · inbounddelivery_index_partner(BUSINESSPARTNERNAME
+) · inbounddelivery_index_status(STATUS
+) · inbounddelivery_index_storagelocationcode(STORAGELOCATIONCODE
+) · inbounddelivery_index_storagelocationid(STORAGELOCATIONID
+) · inbounddelivery_index_txdate(TXDATE
+) · inbounddelivery_index_txtype(TXTYPE
+) · inbounddelivery_index_vatpartner(VAT_BUSINESSPARTNERNAME
+) · inbounddelivery_movementtypecode_idx(MOVEMENTTYPECODE
+) · inbounddelivery_movementtypeid_idx(MOVEMENTTYPEID
+) · inbounddelivery_movementtypename_idx(MOVEMENTTYPENAME
+) · inbounddelivery_vat_businesspartnerCode_idx(VAT_BUSINESSPARTNERCODE
+) · UNIQUE inbounddeliveryinbounddelivery_UIL(TXNO
+)
+
+### MaterialItem — `inbounddeliveryinbounddeliverymaterialitem` (UAT ~56 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| quantity | Double | decimal(21,5) | NO | 0.00000 |  | จำนวน / quantity | eba_labelNumber2pR |  |  |
+| price_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ราคาต่อหน่วย / price_per_unit | eba_labelNumber2pR |  |  |
+| amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลด / amount | textNumber2p |  |  |
+| discount_value | String | varchar(64) | NO |  |  | ส่วนลด / discount_value | labelText |  |  |
+| extra_discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดท้ายบิล / extra_discount_amount | textNumber2p |  |  |
+| vat_value | String | varchar(64) | NO |  |  | ภาษี / vat_value | labelText |  |  |
+| netamount_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนภาษี / netamount_before_vat | labelNumber2pR |  |  |
+| discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดรายการ / discount_amount | textNumber2p |  |  |
+| netamount_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินสุทธิหลังภาษีมูลค่าเพิ่ม / netamount_after_vat | labelNumber2pR |  |  |
+| prevoius_discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดเพิ่มเติมเอกสารก่อนหน้า / prevoius_discount_amount | textNumber2p |  |  |
+| vat_amount | Double | decimal(21,5) | NO | 0.00000 |  | ภาษีมูลค่าเพิ่ม / vat_amount | labelNumber2pR |  |  |
+| remark | String | varchar(64) | NO |  |  | หมายเหต / Remark | textarea |  |  |
+| status | String | varchar(50) | NO |  |  | สถานะ / status | labelTextL |  |  |
+| is_asset | String | varchar(64) | NO |  |  | เป็นสินทรัพย์หรือไม่ / is_asset | labelText |  |  |
+| status_asset | String | varchar(64) | NO |  |  | สถานะการทำทรัพย์สิน / status_asset | labelText |  |  |
+| budget_amount | Double | decimal(21,5) | NO | 0.00000 |  | ยอดตัดงบประมาณ / budget_amount | eba_labelNumber2pR |  |  |
+| approve_group | String | varchar(64) | NO |  |  | กลุ่มอนุมัติ / approve_group | select |  | opt: approve_group |
+| consign_status | String | varchar(64) | NO |  |  | สถานะสินค้าฝาก / consign_status | labelText |  |  |
+| return_status | Integer | decimal(10,0) | NO | 0 |  | สถานะการส่งคืน / return_status | eba_labelNumberR |  |  |
+| flow_refdoctype | String | varchar(20) | NO |  | MUL | ประเภทเอกสารต้นทาง / flow_refdoctype | text |  |  |
+| flow_refdocno | String | varchar(50) | NO |  | MUL | เลขที่เอกสารต้นทาง / flow_refdocno | labelTextL |  |  |
+| parent_date | Date | date | NO |  |  | วันที่ต้นทาง / parent_date | labelDate |  |  |
+| flow_refdetailorderno | String | varchar(64) | NO |  | MUL | ลำดับที่อ้างอิงเอกสารต้นทาง / flow_refdetailorderno | labelText |  |  |
+| parent_refdoctype | String | varchar(64) | NO |  |  | ประเภทใบเอกสารอ้างอิงฐาน / parent_refdoctype | text |  |  |
+| parent_refdocno | String | varchar(64) | NO |  |  | เลขที่เอกสารอ้างอิงฐาน / parent_refdocno | text |  |  |
+| parent_refdetailorderno | Integer | decimal(10,0) | NO | 0 |  | ลำดับที่เอกสารอ้างอิงฐาน / parent_refdetailorderno | eba_labelNumberR |  |  |
+| ref_orderkey | Integer | decimal(10,0) | NO | 0 |  | คีย์อ้างอิง / ref_orderkey | eba_labelNumberR |  |  |
+| receive_unit | Double | decimal(21,5) | NO | 0.00000 |  | ยอดรับแล้ว / receive_unit | eba_labelNumber2pR |  |  |
+| return_qty | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณที่ส่งคืน / return_qty | eba_labelNumber2pR |  |  |
+| policy_price | Double | decimal(21,5) | NO | 0.00000 |  | ราคาตามเงื่อนไข / policy_price | eba_labelNumber2pR |  |  |
+| policy_discount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดตามเงื่อนไข / policy_discount | eba_labelNumber2pR |  |  |
+| discount_value_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดต่อหน่วย / discount_value_per_unit | eba_labelNumber2pR |  |  |
+| previous_discount_value_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดต่อหน่วยเอกสารต้นทาง / previous_discount_value_per_unit | eba_labelNumber2pR |  |  |
+| total_discount_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ผลรวมส่วนลดต่อหน่วย / total_discount_per_unit | eba_labelNumber2pR |  |  |
+| extra_discount_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดเพิ่มเติมต่อnetamount / extra_discount_per_unit | eba_labelNumber2pR |  |  |
+| netamount_before_extra_discount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลดพิเศษ / netamount_before_extra_discount | eba_labelNumber2pR |  |  |
+| discount_reference | String | varchar(64) | NO |  |  | อ้างอิงส่วนลดมาตรฐาน / discount_reference | labelText |  |  |
+| vat_businesspartner_name | String | varchar(64) | NO |  |  | ชื่อคู่ค้า / vat_businesspartner_name | text |  |  |
+| adjust_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | ปรับปรุงยอดเงินก่อนภาษีมูลค่าเพิ่ม / adjust_before_vat | eba_labelNumber2pR |  |  |
+| adjust_vat | Double | decimal(21,5) | NO | 0.00000 |  | ปรับปรุงยอดภาษีมูลค่าเพิ่ม / adjust_vat | eba_labelNumber2pR |  |  |
+| adjust_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ปรับปรุงยอดเงินรวมภาษีมูลค่าเพิ่ม / adjust_after_vat | eba_labelNumber2pR |  |  |
+| vat_base | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าคำนวณภาษี / vat_base | eba_labelNumber2pR |  |  |
+| redemption_base_price | Double | decimal(21,5) | NO |  |  | ราคารับซื้อคืนสำหรับคำนวณภาษี / redemption_base_price | eba_labelNumber2pR |  |  |
+| base_cost_quantity | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณตามหน่วยต้นทุน / base_cost_quantity | eba_labelNumber2pR |  |  |
+| base_cost_price | Double | decimal(21,5) | NO | 0.00000 |  | ราคาตามหน่วยต้นทุน / base_cost_price | eba_labelNumber2pR |  |  |
+| st_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | standard cost per unit / st_cost_per_unit | eba_labelNumber2pR |  |  |
+| ma_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | Moving Average cost per unit / ma_cost_per_unit | eba_labelNumber2pR |  |  |
+| fifo_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | FIFO cost per unit / fifo_cost_per_unit | eba_labelNumber2pR |  |  |
+| lifo_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | LIFO cost per unit / lifo_cost_per_unit | eba_labelNumber2pR |  |  |
+| cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ต้นทุนต่อหน่วย / cost_per_unit | eba_labelNumber2pR |  |  |
+| cost_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าต้นทุน / cost_amount | eba_labelNumber2pR |  |  |
+| po_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ต้นทุนต่อหน่วย PO / po_cost_per_unit | eba_labelNumber2pR |  |  |
+| handling_quantity | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณเก็บ stock / handling_quantity | eba_labelNumber2pR |  |  |
+| weight | Double | decimal(21,5) | NO | 0.00000 |  | น้ำหนักรวม / weight | eba_labelNumber2pR |  |  |
+| quantity2 | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณหน่วยนับรอง / quantity2 | eba_labelNumber2pR |  |  |
+| check_tolerance | String | varchar(64) | NO |  |  | ตรวจสอบ Tolerance / check_tolerance | select |  | opt: check_tolerance |
+| materialID | Integer | decimal(10,0) | NO | 0 | MUL |  |  | Y |  |
+| materialCode | String | varchar(64) | YES |  | MUL | รหัสสินค้า / material | labelText | Y |  |
+| materialName | String | varchar(64) | NO |  |  |  |  | Y |  |
+| order_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  | Y |  |
+| order_unitCode | String | varchar(50) | YES |  |  | หน่วยนับ / order_unit | labelText | Y |  |
+| order_unitName | String | varchar(64) | NO |  |  |  |  | Y |  |
+| material_categoryID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| material_categoryCode | String | varchar(50) | YES |  |  | หมวด / material_category | labelText |  |  |
+| material_categoryName | String | varchar(64) | NO |  |  |  |  |  |  |
+| branchID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| branchCode | String | varchar(50) | YES |  |  | รหัสสาขา / branchCode | labelTextL | Y |  |
+| branchName | String | varchar(64) | NO |  |  | ชื่อสาขา / branchName | labelTextL |  |  |
+| request_departmentID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| request_departmentCode | String | varchar(50) | YES |  |  | หน่วยงานที่ขอซื้อ / request_department | labelText |  |  |
+| request_departmentName | String | varchar(64) | NO |  |  |  |  |  |  |
+| businesspartnerID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| businesspartnerCode | String | varchar(50) | YES |  |  | รหัสคู่ค้า / businesspartnerCode | labelTextL | Y |  |
+| businesspartnerName | String | varchar(64) | NO |  |  | ชื่อคู่ค้า / businesspartnerName | labelTextL |  |  |
+| stockstatusID | Integer | decimal(10,0) | NO | 0 | MUL |  |  |  |  |
+| stockstatusCode | String | varchar(50) | YES |  | MUL | สภาพสินค้า / stockstatus | labelText |  |  |
+| stockstatusName | String | varchar(64) | NO |  |  |  |  |  |  |
+| batchnumberID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| batchnumberCode | String | varchar(50) | YES |  |  | Batch Number / batchnumber | labelText |  |  |
+| batchnumberName | String | varchar(64) | NO |  |  |  |  |  |  |
+| serialnumberID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| serialnumberCode | String | varchar(50) | YES |  |  | Serial Number / serialnumber | labelText |  |  |
+| serialnumberName | String | varchar(64) | NO |  |  |  |  |  |  |
+| stocktypeID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| stocktypeCode | String | varchar(50) | YES |  |  | ประเภทรายการสินค้าในคลัง / stocktype | labelText |  |  |
+| stocktypeName | String | varchar(64) | NO |  |  |  |  |  |  |
+| request_personID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| request_personCode | String | varchar(50) | YES |  |  | ผู้ขอซื้อ / request_person | labelText |  |  |
+| request_personName | String | varchar(64) | NO |  |  |  |  |  |  |
+| itemcategoryID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| itemcategoryCode | String | varchar(50) | YES |  |  | itemcategory / itemcategory | labelText |  |  |
+| itemcategoryName | String | varchar(64) | NO |  |  |  |  |  |  |
+| base_cost_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| base_cost_unitCode | String | varchar(50) | YES |  |  | หน่วยนับต้นทุน / base_cost_unit | labelText |  |  |
+| base_cost_unitName | String | varchar(64) | NO |  |  |  |  |  |  |
+| storagelocationID | Integer | decimal(10,0) | NO | 0 | MUL |  |  |  |  |
+| storagelocationCode | String | varchar(50) | YES |  | MUL | รหัสคลังสินค้า / storagelocationCode | labelTextL | Y |  |
+| storagelocationName | String | varchar(64) | NO |  |  | ชื่อคลังสินค้า / storagelocationName | labelTextL |  |  |
+| handling_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| handling_unitCode | String | varchar(50) | YES |  |  | หน่วยนับ stock / handling_unit | labelText |  |  |
+| handling_unitName | String | varchar(64) | NO |  |  |  |  |  |  |
+| weight_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| weight_unitCode | String | varchar(50) | YES |  |  | หน่วยน้ำหนัก / weight_unit | labelText |  |  |
+| weight_unitName | String | varchar(64) | NO |  |  |  |  |  |  |
+| order_unit2ID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| order_unit2Code | String | varchar(50) | YES |  |  | หน่วยนับรอง / order_unit2 | labelText |  |  |
+| order_unit2Name | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `DEPARTMENTCODE` varchar(50), `DEPARTMENTID` decimal(10,0), `DEPARTMENTNAME` varchar(64), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · inbounddeliverymaterialitem_flow_refdetailorderno_idx(FLOW_REFDETAILORDERNO
+) · inbounddeliverymaterialitem_flow_refdocno_idx(FLOW_REFDOCNO
+) · inbounddeliverymaterialitem_flow_refdoctype_flow_refdocno_idx(FLOW_REFDOCTYPE
+,FLOW_REFDOCNO
+) · inbounddeliverymaterialitem_flow_refdoctype_idx(FLOW_REFDOCTYPE
+) · inbounddeliverymaterialitem_materialcode_idx(MATERIALCODE
+) · inbounddeliverymaterialitem_materialid_idx(MATERIALID
+) · inbounddeliverymaterialitem_stockstatuscode_idx(STOCKSTATUSCODE
+) · inbounddeliverymaterialitem_stockstatusid_idx(STOCKSTATUSID
+) · inbounddeliverymaterialitem_storagelocationcode_idx(STORAGELOCATIONCODE
+) · inbounddeliverymaterialitem_storagelocationid_idx(STORAGELOCATIONID
+)
+
+### SkuItem — `inbounddeliveryinbounddeliveryskuitem` (UAT ~0 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| quantity | Double | decimal(21,5) | NO | 0.00000 |  | จำนวน / quantity | eba_labelNumber2pR |  |  |
+| price_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ราคาต่อหน่วย / price_per_unit | eba_labelNumber2pR |  |  |
+| amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลด / amount | textNumber2p |  |  |
+| discount_value | String | varchar(64) | NO |  |  | ส่วนลด / discount_value | labelText |  |  |
+| discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดรายการ / discount_amount | textNumber2p |  |  |
+| extra_discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดท้ายบิล / extra_discount_amount | textNumber2p |  |  |
+| netamount_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนภาษี / netamount_before_vat | labelNumber2pR |  |  |
+| vat_value | String | varchar(64) | NO |  |  | ภาษี / vat_value | labelText |  |  |
+| vat_amount | Double | decimal(21,5) | NO | 0.00000 |  | ภาษีมูลค่าเพิ่ม / vat_amount | labelNumber2pR |  |  |
+| netamount_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินสุทธิหลังภาษีมูลค่าเพิ่ม / netamount_after_vat | labelNumber2pR |  |  |
+| status | String | varchar(64) | NO |  |  | สถานะ / status | labelTextL |  |  |
+| budget_amount | Double | decimal(21,5) | NO | 0.00000 |  | ยอดตัดงบประมาณ / budget_amount | eba_labelNumber2pR |  |  |
+| approve_group | String | varchar(250) | NO |  |  | กลุ่มอนุมัติ / approve_group | select |  | opt: approve_group |
+| flow_refdoctype | String | varchar(64) | NO |  |  | ประเภทเอกสารต้นทาง / flow_refdoctype | text |  |  |
+| flow_refdocno | String | varchar(64) | NO |  |  | เลขที่เอกสารต้นทาง / flow_refdocno | labelTextL |  |  |
+| flow_refdetailorderno | String | varchar(64) | NO |  |  | ลำดับที่อ้างอิงเอกสารต้นทาง / flow_refdetailorderno | labelText |  |  |
+| ref_orderkey | Integer | decimal(10,0) | NO | 0 |  | คีย์อ้างอิง / ref_orderkey | eba_labelNumberR |  |  |
+| policy_price | Double | decimal(21,5) | NO | 0.00000 |  | ราคาตามเงื่อนไข / policy_price | eba_labelNumber2pR |  |  |
+| discount_value_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดต่อหน่วย / discount_value_per_unit | eba_labelNumber2pR |  |  |
+| previous_discount_value_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าส่วนลดต่อหน่วยเอกสารต้นทาง / previous_discount_value_per_unit | eba_labelNumber2pR |  |  |
+| total_discount_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ผลรวมส่วนลดต่อหน่วย / total_discount_per_unit | eba_labelNumber2pR |  |  |
+| extra_discount_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดเพิ่มเติมต่อnetamount / extra_discount_per_unit | eba_labelNumber2pR |  |  |
+| netamount_before_extra_discount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลดพิเศษ / netamount_before_extra_discount | eba_labelNumber2pR |  |  |
+| adjust_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | ปรับปรุงยอดเงินก่อนภาษีมูลค่าเพิ่ม / adjust_before_vat | eba_labelNumber2pR |  |  |
+| adjust_vat | Double | decimal(21,5) | NO | 0.00000 |  | ปรับปรุงยอดภาษีมูลค่าเพิ่ม / adjust_vat | eba_labelNumber2pR |  |  |
+| adjust_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ปรับปรุงยอดเงินรวมภาษีมูลค่าเพิ่ม / adjust_after_vat | eba_labelNumber2pR |  |  |
+| cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ต้นทุนต่อหน่วย / cost_per_unit | eba_labelNumber2pR |  |  |
+| cost_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าต้นทุน / cost_amount | eba_labelNumber2pR |  |  |
+| quantity2 | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณหน่วยนับรอง / quantity2 | eba_labelNumber2pR |  |  |
+| handling_quantity | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณเก็บ stock / handling_quantity | eba_labelNumber2pR |  |  |
+| weight | Double | decimal(21,5) | NO | 0.00000 |  | น้ำหนักรวม / weight | eba_labelNumber2pR |  |  |
+| remark | String | varchar(250) | NO |  |  | หมายเหต / Remark | textarea |  |  |
+| materialID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| materialCode | String | varchar(64) | NO |  |  | รหัสสินค้า / material | labelText | Y |  |
+| materialName | String | varchar(64) | NO |  |  |  |  |  |  |
+| order_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| order_unitCode | String | varchar(64) | NO |  |  | หน่วยนับ / order_unit | labelText | Y |  |
+| order_unitName | String | varchar(64) | NO |  |  |  |  |  |  |
+| stockstatusID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| stockstatusCode | String | varchar(64) | NO |  |  | สภาพสินค้า / stockstatus | labelText |  |  |
+| stockstatusName | String | varchar(64) | NO |  |  |  |  |  |  |
+| stocktypeID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| stocktypeCode | String | varchar(64) | NO |  |  | ประเภทรายการสินค้าในคลัง / stocktype | labelText |  |  |
+| stocktypeName | String | varchar(64) | NO |  |  |  |  |  |  |
+| itemcategoryID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| itemcategoryCode | String | varchar(64) | NO |  |  | itemcategory / itemcategory | labelText |  |  |
+| itemcategoryName | String | varchar(64) | NO |  |  |  |  |  |  |
+| order_unit2ID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| order_unit2Code | String | varchar(64) | NO |  |  | หน่วยนับรอง / order_unit2 | labelText |  |  |
+| order_unit2Name | String | varchar(64) | NO |  |  |  |  |  |  |
+| storagelocationID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| storagelocationCode | String | varchar(64) | NO |  |  | รหัสคลังสินค้า / storagelocationCode | labelTextL | Y |  |
+| storagelocationName | String | varchar(64) | NO |  |  | ชื่อคลังสินค้า / storagelocationName | labelTextL |  |  |
+| handling_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| handling_unitCode | String | varchar(64) | NO |  |  | หน่วยนับ stock / handling_unit | labelText |  |  |
+| handling_unitName | String | varchar(64) | NO |  |  |  |  |  |  |
+| weight_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| weight_unitCode | String | varchar(250) | NO |  |  | หน่วยน้ำหนัก / weight_unit | labelText |  |  |
+| weight_unitName | String | varchar(250) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+### SerialNumberItem — `inbounddeliveryinbounddeliveryserialnumberitem` (UAT ~1 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| serialnumber | String | varchar(64) | NO |  | MUL | Serial Number / serialnumber | labelText |  |  |
+| weight | String | decimal(21,5) | NO | 0.00000 |  | น้ำหนักรวม / weight | eba_labelNumber2pR |  |  |
+| description | String | varchar(64) | NO |  |  | คำอธิบาย / description | labelText |  |  |
+| ref_orderkey | Integer | decimal(10,0) | NO | 0 |  | คีย์อ้างอิง / ref_orderkey | eba_labelNumberR |  |  |
+| status_SerialNumber | String | varchar(64) | NO |  |  | สถานะSerialNumber / status_SerialNumber | select |  | opt: status_SerialNumber |
+| price | Double | decimal(21,5) | NO | 0.00000 |  | ราคา / price | eba_labelNumber2pR |  |  |
+| flow_refdoctype | String | varchar(64) | NO |  |  | ประเภทเอกสารต้นทาง / flow_refdoctype | text |  |  |
+| flow_refdocno | String | varchar(64) | NO |  |  | เลขที่เอกสารต้นทาง / flow_refdocno | labelTextL |  |  |
+| flow_refdetailorderno | String | decimal(10,0) | NO | 0 |  | ลำดับที่อ้างอิงเอกสารต้นทาง / flow_refdetailorderno | labelText |  |  |
+| materialID | Integer | decimal(10,0) | NO | 0 |  |  |  | Y |  |
+| materialCode | String | varchar(64) | NO |  |  | รหัสสินค้า / material | labelText | Y |  |
+| materialName | String | varchar(64) | NO |  |  |  |  | Y |  |
+| weightunitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| weightunitCode | String | varchar(64) | NO |  |  | หน่วยน้ำหนัก / weightunit | labelText |  |  |
+| weightunitName | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `SERIALNUMBERCODE` varchar(64), `MODIFIEDTIMESTAMP` timestamp, `SERIALNUMBERID` varchar(255), `SERIALNUMBERNAME` varchar(255)
+
+index: INBOUNDDELIVERY_COMPOUND(SERIALNUMBER
+,MATERIALCODE
+) · INBOUNDDELIVERY_COMPOUND2(SERIALNUMBER
+,MATERIALID
+) · UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+### ExpendItem — `inbounddeliveryinbounddeliveryexpenditem` (UAT ~0 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| vat_type | Integer | decimal(10,0) | NO | 0 |  | รูปแบบการคิดภาษีมูลค่าเพิ่ม / vat_type | select |  | opt: vat_type |
+| amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลด / amount | textNumber2p |  |  |
+| netamount_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนภาษี / netamount_before_vat | labelNumber2pR |  |  |
+| vat_rate | Double | decimal(21,5) | NO | 0.00000 |  | อัตราภาษีมูลค่าเพิ่ม(เปอร์เซนต์) / vat_rate | eba_labelNumber2pR |  |  |
+| vat_amount | Double | decimal(21,5) | NO | 0.00000 |  | ภาษีมูลค่าเพิ่ม / vat_amount | labelNumber2pR |  |  |
+| netamount_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินสุทธิหลังภาษีมูลค่าเพิ่ม / netamount_after_vat | labelNumber2pR |  |  |
+| percentage | Double | decimal(21,5) | NO | 0.00000 |  | เปอร์เซนต์ / percentage | eba_labelNumber2pR |  |  |
+| flow_refdoctype | String | varchar(64) | NO |  |  | ประเภทเอกสารต้นทาง / flow_refdoctype | text |  |  |
+| flow_refdocno | String | varchar(64) | NO |  |  | เลขที่เอกสารต้นทาง / flow_refdocno | labelTextL |  |  |
+| flow_refdetailorderno | String | varchar(64) | NO |  |  | ลำดับที่อ้างอิงเอกสารต้นทาง / flow_refdetailorderno | labelText |  |  |
+| materialID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| materialCode | String | varchar(64) | NO |  |  | รหัสสินค้า / material | labelText | Y |  |
+| materialName | String | varchar(64) | NO |  |  |  |  |  |  |
+| vendorID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| vendorCode | String | varchar(64) | NO |  |  | คู่ค้า / vendor | labelText |  |  |
+| vendorName | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+### ReceiveItem — `inbounddeliveryinbounddeliveryreceiveitem` (UAT ~0 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| paymedium_date | Date | date | NO |  |  | วันที่เช็ค / วันที่รับเงิน / paymedium_date | labelDate |  |  |
+| paymedium_type | String | varchar(64) | NO |  |  | ประเภทเช็ค / paymedium_type | select |  | opt: paymedium_type |
+| paymedium_code | String | varchar(64) | NO |  |  | เลขที่เช็ค / paymedium_code | labelText |  |  |
+| cheque_lotno | String | varchar(255) | YES |  |  | เล่มที่เช็ค / cheque_lotno | labelText |  |  |
+| cash_in | Double | decimal(21,5) | NO | 0.00000 |  | เงินสดรับ / cash_in | eba_labelNumber2pR |  |  |
+| amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลด / amount | textNumber2p |  |  |
+| remark | String | varchar(64) | NO |  |  | หมายเหต / Remark | textarea |  |  |
+| receivemethodID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| receivemethodCode | String | varchar(64) | NO |  |  | วิธีการชำระเงิน / receivemethod | labelText |  |  |
+| receivemethodName | String | varchar(64) | NO |  |  |  |  |  |  |
+| paymentcardID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| paymentcardCode | String | varchar(64) | NO |  |  | ประเภทบัตรเครดิต / paymentcard | labelText |  |  |
+| paymentcardName | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+### PaymentItem — `inbounddeliveryinbounddeliverypaymentitem` (UAT ~2 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| paymedium_date | Date | date | NO |  |  | วันที่เช็ค / วันที่รับเงิน / paymedium_date | labelDate |  |  |
+| paymedium_type | String | varchar(64) | NO |  |  | ประเภทเช็ค / paymedium_type | select |  | opt: paymedium_type |
+| paymedium_code | String | varchar(64) | NO |  |  | เลขที่เช็ค / paymedium_code | labelText |  |  |
+| medium_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่า / medium_amount | eba_labelNumber2pR |  |  |
+| remark | String | varchar(64) | NO |  |  | หมายเหต / Remark | textarea |  |  |
+| status | String | varchar(64) | NO |  |  | สถานะ / status | labelTextL |  |  |
+| refno1 | String | varchar(64) | NO |  |  | เลขที่อ้างอิง1 / refno1 | labelText |  |  |
+| refno2 | String | varchar(64) | NO |  |  | เลขที่อ้างอิง2 / refno2 | labelText |  |  |
+| po_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ต้นทุนต่อหน่วย PO / po_cost_per_unit | eba_labelNumber2pR |  |  |
+| payeeID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| payeeCode | String | varchar(64) | NO |  |  | สั่งจ่ายในนาม / payee | labelText |  |  |
+| payeeName | String | varchar(64) | NO |  |  |  |  |  |  |
+| paymentmethodID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| paymentmethodCode | String | varchar(64) | NO |  |  | ชำระโดย / paymentmethod | labelText |  |  |
+| paymentmethodName | String | varchar(64) | NO |  |  |  |  |  |  |
+| paymedium_booknoID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| paymedium_booknoCode | String | varchar(64) | NO |  |  | เล่มที่เช็ค / paymedium_bookno | labelText |  |  |
+| paymedium_booknoName | String | varchar(64) | NO |  |  |  |  |  |  |
+| itemcategoryID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| itemcategoryCode | String | varchar(64) | NO |  |  | itemcategory / itemcategory | labelText |  |  |
+| itemcategoryName | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `INSTALMENT` decimal(10,0), `DUEDATE` date, `DESCRIPTION` varchar(64), `COLLETION_CATEGORY` varchar(64), `AMOUNT` decimal(21,5), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+### ReferenceTaxInvoiceItem — `inbounddeliveryinbounddeliveryreferencetaxinvoiceitem` (UAT ~0 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| taxinvoice_txno | String | varchar(64) | YES |  |  | เลขที่ใบกำกับภาษี / taxinvoice_txno | labelText |  |  |
+| taxinvoice_txdate | Date | date | NO |  |  | วันที่ใบกำกับภาษี / taxinvoice_txdate | labelDate |  |  |
+| quantity | Double | decimal(21,5) | NO | 0.00000 |  | จำนวน / quantity | eba_labelNumber2pR |  |  |
+| netamount_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนภาษี / netamount_before_vat | labelNumber2pR |  |  |
+| vat_amount | Double | decimal(21,5) | NO | 0.00000 |  | ภาษีมูลค่าเพิ่ม / vat_amount | labelNumber2pR |  |  |
+| netamount_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินสุทธิหลังภาษีมูลค่าเพิ่ม / netamount_after_vat | labelNumber2pR |  |  |
+| vat_rate | Double | decimal(21,5) | NO | 0.00000 |  | อัตราภาษีมูลค่าเพิ่ม(เปอร์เซนต์) / vat_rate | eba_labelNumber2pR |  |  |
+| price_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ราคาต่อหน่วย / price_per_unit | eba_labelNumber2pR |  |  |
+| discount_value | String | varchar(64) | NO |  |  | ส่วนลด / discount_value | labelText |  |  |
+| discount_amount | Double | decimal(21,5) | NO | 0.00000 |  | ส่วนลดรายการ / discount_amount | textNumber2p |  |  |
+| cn_amount | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินลดหนี้สะสม / cn_amount | eba_labelNumber2pR |  |  |
+| cn_used_amount | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินลดหนี้ครั้งนี้ / cn_used_amount | eba_labelNumber2pR |  |  |
+| cn_used_status | String | varchar(64) | NO |  |  | สถานะการลดหนี้ / cn_used_status | labelText |  |  |
+| cn_balance | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินที่ลดหนี้ได้ / cn_balance | eba_labelNumber2pR |  |  |
+| cn_qty | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณลดหนี้ครั้งนี้ / cn_qty | eba_labelNumber2pR |  |  |
+| cn_qty_status | Integer | decimal(10,0) | NO | 0 |  | สถานะปริมาณการลดหนี้ / cn_qty_status | eba_labelNumberR |  |  |
+| doc_qty | Double | decimal(21,5) | NO | 0.00000 |  | ปริมาณสินค้าตามเอกสาร / doc_qty | eba_labelNumber2pR |  |  |
+| remark | String | varchar(64) | NO |  |  | หมายเหต / Remark | textarea |  |  |
+| settlement_amount | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงิน settlement / settlement_amount | eba_labelNumber2pR |  |  |
+| settlement_status | String | varchar(64) | NO |  |  | สถานะการ settlement / settlement_status | labelText |  |  |
+| st_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | standard cost per unit / st_cost_per_unit | eba_labelNumber2pR |  |  |
+| ma_cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | Moving Average cost per unit / ma_cost_per_unit | eba_labelNumber2pR |  |  |
+| cost_per_unit | Double | decimal(21,5) | NO | 0.00000 |  | ต้นทุนต่อหน่วย / cost_per_unit | eba_labelNumber2pR |  |  |
+| cost_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าต้นทุน / cost_amount | eba_labelNumber2pR |  |  |
+| discount_reference | String | varchar(64) | NO |  |  | อ้างอิงส่วนลดมาตรฐาน / discount_reference | labelText |  |  |
+| reference_price | Double | decimal(21,5) | NO | 0.00000 |  | ราคา Reference / reference_price | eba_labelNumber2pR |  |  |
+| vat_base | Double | decimal(21,5) | NO |  |  | มูลค่าคำนวณภาษี / vat_base | eba_labelNumber2pR |  |  |
+| flow_refdoctype | String | varchar(64) | NO |  |  | ประเภทเอกสารต้นทาง / flow_refdoctype | text |  |  |
+| flow_refdocno | String | varchar(64) | NO |  |  | เลขที่เอกสารต้นทาง / flow_refdocno | labelTextL |  |  |
+| refdetailorderno | Integer | decimal(10,0) | NO | 0 |  | ลำดับที่อ้างอิง / refdetailorderno | eba_labelNumberR |  |  |
+| ref_orderkey | Integer | decimal(10,0) | NO | 0 |  | คีย์อ้างอิง / ref_orderkey | eba_labelNumberR |  |  |
+| materialID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| materialCode | String | varchar(64) | NO |  |  | รหัสสินค้า / material | labelText | Y |  |
+| materialName | String | varchar(64) | NO |  |  |  |  |  |  |
+| order_unitID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| order_unitCode | String | varchar(64) | NO |  |  | หน่วยนับ / order_unit | labelText | Y |  |
+| order_unitName | String | varchar(64) | NO |  |  |  |  |  |  |
+| batchnumberID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| batchnumberCode | String | varchar(64) | NO |  |  | Batch Number / batchnumber | labelText |  |  |
+| batchnumberName | String | varchar(64) | NO |  |  |  |  |  |  |
+| serialnumberID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| serialnumberCode | String | varchar(64) | NO |  |  | Serial Number / serialnumber | labelText |  |  |
+| serialnumberName | String | varchar(64) | NO |  |  |  |  |  |  |
+| itemcategoryID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| itemcategoryCode | String | varchar(64) | NO |  |  | itemcategory / itemcategory | labelText |  |  |
+| itemcategoryName | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+### DistributecostcenterItem — `inbounddeliveryinbounddeliverydistributecostcenteritem` (UAT ~0 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| distribute_value | String | varchar(64) | NO |  |  | ปันส่วน / distribute_value | labelText |  |  |
+| distribute_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าปันส่วน / distribute_amount | eba_labelNumber2pR | Y |  |
+| remark | String | varchar(64) | NO |  |  | หมายเหต / Remark | textarea |  |  |
+| costcenterID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| costcenterCode | String | varchar(64) | NO |  |  | CostCenter / costcenter | text |  |  |
+| costcenterName | String | varchar(64) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+### AttachItem — `inbounddeliveryinbounddeliveryattachitem` (UAT ~1 แถว)
+
+| ฟิลด์ | Java | DB type | null | default | key | ชื่อบนจอ | UI | บังคับ | ตัวเลือก / onblur |
+|---|---|---|---|---|---|---|---|---|---|
+| detailOrderNo | Integer | decimal(10,0) | NO | 0 | PRI | ลำดับที่ / detailOrderNo | eba_labelNumberR |  |  |
+| description | String | varchar(64) | NO |  |  | คำอธิบาย / description | labelText |  |  |
+| attachfile | String | varchar(64) | NO |  |  | ไฟล์แนบ / attachfile | upload |  |  |
+| distribute_value | String | varchar(250) | NO |  |  | ปันส่วน / distribute_value | labelText |  |  |
+| distribute_amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าปันส่วน / distribute_amount | eba_labelNumber2pR | Y |  |
+| remark | String | varchar(250) | NO |  |  | หมายเหต / Remark | textarea |  |  |
+| amount | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนส่วนลด / amount | textNumber2p |  |  |
+| percentage | Double | decimal(21,5) | NO | 0.00000 |  | เปอร์เซนต์ / percentage | eba_labelNumber2pR |  |  |
+| flow_refdoctype | String | varchar(250) | NO |  |  | ประเภทเอกสารต้นทาง / flow_refdoctype | text |  |  |
+| flow_refdocno | String | varchar(250) | NO |  |  | เลขที่เอกสารต้นทาง / flow_refdocno | labelTextL |  |  |
+| flow_refdetailorderno | String | varchar(250) | NO |  |  | ลำดับที่อ้างอิงเอกสารต้นทาง / flow_refdetailorderno | labelText |  |  |
+| vat_type | Integer | decimal(10,0) | NO | 0 |  | รูปแบบการคิดภาษีมูลค่าเพิ่ม / vat_type | select |  | opt: vat_type |
+| netamount_before_vat | Double | decimal(21,5) | NO | 0.00000 |  | มูลค่าก่อนภาษี / netamount_before_vat | labelNumber2pR |  |  |
+| vat_amount | Double | decimal(21,5) | NO | 0.00000 |  | ภาษีมูลค่าเพิ่ม / vat_amount | labelNumber2pR |  |  |
+| netamount_after_vat | Double | decimal(21,5) | NO | 0.00000 |  | ยอดเงินสุทธิหลังภาษีมูลค่าเพิ่ม / netamount_after_vat | labelNumber2pR |  |  |
+| vat_rate | Double | decimal(21,5) | NO | 0.00000 |  | อัตราภาษีมูลค่าเพิ่ม(เปอร์เซนต์) / vat_rate | eba_labelNumber2pR |  |  |
+| attachfiletypeID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| attachfiletypeCode | String | varchar(64) | NO |  |  | ประเภทไฟล์แนบ / attachfiletype | labelText |  |  |
+| attachfiletypeName | String | varchar(64) | NO |  |  |  |  |  |  |
+| costcenterID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| costcenterCode | String | varchar(250) | NO |  |  | CostCenter / costcenter | text |  |  |
+| costcenterName | String | varchar(250) | NO |  |  |  |  |  |  |
+| materialID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| materialCode | String | varchar(250) | NO |  |  | รหัสสินค้า / material | labelText | Y |  |
+| materialName | String | varchar(250) | NO |  |  |  |  |  |  |
+| vendorID | Integer | decimal(10,0) | NO | 0 |  |  |  |  |  |
+| vendorCode | String | varchar(250) | NO |  |  | คู่ค้า / vendor | labelText |  |  |
+| vendorName | String | varchar(250) | NO |  |  |  |  |  |  |
+
+คอลัมน์ที่มีใน DB แต่ไม่อยู่ใน model: `INBOUNDDELIVERYID` decimal(10,0), `MODIFIEDTIMESTAMP` timestamp
+
+index: UNIQUE INBOUNDDELIVERY_UIL(INBOUNDDELIVERYID
+,DETAILORDERNO
+) · UNIQUE PRIMARY(INBOUNDDELIVERYID
+,DETAILORDERNO
+)
+
+## สูตรคำนวณ / เงื่อนไขบนหน้าจอ (JavaScript ที่ generate ใน webinterface)
+
+`recal(field)` ถูกเรียกเมื่อออกจากช่อง → เรียกฟังก์ชันสูตรของช่องที่เกี่ยวข้อง · ฟังก์ชันกลาง เช่น `CALCULATE_STANDARD_FIELD_ITEM` อธิบายใน `spec/calculations/`
+
+```js
+/*calculate*/function Inbounddeliverycur_vat_amount(){_setValue_From_Field('cur_vat_amount', _get_Round_Number(_getValue_From_Field('exchange_rate') * (_get_Round_Number(_get_Summation_Field('vat_amount','DeleteItemFormMaterialItem')))) ) ;}
+
+/*calculate*/function Inbounddeliveryextra_discount_amount(){_setValue_From_Field('extra_discount_amount', _get_Round_Number(_get_Summation_Field('extra_discount_amount','DeleteItemFormMaterialItem')));}
+
+/*calculate*/function Inbounddeliverycur_discount_amount(){_setValue_From_Field('cur_discount_amount', _get_Round_Number(_getValue_From_Field('exchange_rate') * (_get_Round_Number(_get_Summation_Field('discount_amount','DeleteItemFormMaterialItem')))) ) ;}
+
+/*calculate*/function Inbounddeliveryvat_amount(){_setValue_From_Field('vat_amount', _get_Round_Number(_get_Summation_Field('vat_amount','DeleteItemFormMaterialItem')));}
+
+/*calculate*/function Inbounddeliverydiscount_amount(){_setValue_From_Field('discount_amount', _get_Round_Number(_get_Summation_Field('discount_amount','DeleteItemFormMaterialItem')));}
+
+/*calculate*/function Inbounddeliveryprevoius_discount_amount(){_setValue_From_Field('prevoius_discount_amount', _get_Round_Number(_get_Summation_Field('prevoius_discount_amount','DeleteItemFormMaterialItem')));}
+
+/*calculate*/function Inbounddeliverycur_amount(){_setValue_From_Field('cur_amount', _get_Round_Number(_getValue_From_Field('exchange_rate') * (_get_Round_Number(_get_Summation_Field('amount','DeleteItemFormMaterialItem')))) ) ;}
+
+/*calculate*/function Inbounddeliverycur_netamount_before_vat(){_setValue_From_Field('cur_netamount_before_vat', _get_Round_Number(_getValue_From_Field('exchange_rate') * (_get_Round_Number(_get_Summation_Field('netamount_before_vat','DeleteItemFormMaterialItem')))) ) ;}
+
+/*calculate*/function Inbounddeliverynetamount_after_vat(){_setValue_From_Field('netamount_after_vat', _get_Round_Number(_get_Summation_Field('netamount_after_vat','DeleteItemFormMaterialItem')));}
+
+/*calculate*/function Inbounddeliveryamount(){_setValue_From_Field('amount', _get_Round_Number(_get_Summation_Field('amount','DeleteItemFormMaterialItem')));}
+
+/*calculate*/function Inbounddeliverycur_netamount_after_vat(){_setValue_From_Field('cur_netamount_after_vat', _get_Round_Number(_getValue_From_Field('exchange_rate') * (_get_Round_Number(_get_Summation_Field('netamount_after_vat','DeleteItemFormMaterialItem')))) ) ;}
+
+/*calculate*/function Inbounddeliveryduedate(){_setValue_From_Field('duedate', DATEADD((_getValue_From_Field('txDate')), (_getValue_From_Field('credit_term')*1.0)));}
+
+/*calculate*/function Inbounddeliverynetamount_before_vat(){_setValue_From_Field('netamount_before_vat', _get_Round_Number(_get_Summation_Field('netamount_before_vat','DeleteItemFormMaterialItem')));}
+
+/*calculate*/function InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity(){_setValue_From_Field('handling_quantity', CALCULATE_STANDARD_FIELD_ITEM( "SkuItem", _getValue_From_Field('quantity'), _getValue_From_Field('price_per_unit'), _getValue_From_Field('discount_value'), _getValue_From_Field('vat_value') ));}
+
+/*calculate*/function InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat(){_setValue_From_Field('netamount_after_vat', CALCULATE_STANDARD_FIELD_ITEM( "MaterialItem", _getValue_From_Field('quantity'), _getValue_From_Field('price_per_unit'), _getValue_From_Field('discount_value'), _getValue_From_Field('vat_value') ));}
+
+/*constrain*/function InbounddeliveryMaterialItemInbounddeliveryMaterialItemquantityconstrain(){
+try {
+ if((_getValue_From_Field('quantity')*1.0)>0.0*1.0){
+  removeConstrainError('MaterialItem.quantity','($quantity$*1.0)>0.0*1.0');
+ }else{
+  addConstrainError('MaterialItem.quantity','($quantity$*1.0)>0.0*1.0');
+  chkConstrain();
+  showErrorConstrain();
+ }
+} catch ( err ) {
+   alert( err );
+}}
+
+/*calculate*/function InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat(){_setValue_From_Field('netamount_after_vat', CALCULATE_STANDARD_FIELD_ITEM( "SkuItem", _getValue_From_Field('quantity'), _getValue_From_Field('price_per_unit'), _getValue_From_Field('discount_value'), _getValue_From_Field('vat_value') ));}
+
+/*calculate*/function InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount(){_setValue_From_Field('discount_amount', _get_Round_Number(((_getValue_From_Field('discount_value')).indexOf("%"))<0?(_getValue_From_Field('discount_value')*1.0):(((_getValue_From_Field('discount_value')).substr(0,(_getValue_From_Field('discount_value')).indexOf("%"))*0.01)*(_getValue_From_Field('quantity')*1.0)*(_getValue_From_Field('price_per_unit')*1.0))));}
+
+/*calculate*/function InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat(){_setValue_From_Field('netamount_after_vat', CALCULATE_STANDARD_FIELD_EXPENDITEM( "ExpendItem", _getValue_From_Field('vat_type'), _getValue_From_Field('amount'), _getValue_From_Field('vat_rate') ));}
+
+/*RecalMaster*/function recal(field) {if(field=='all'){try {Inbounddeliverynetamount_after_vat(); }catch(Exception){}try {Inbounddeliverycur_netamount_after_vat(); }catch(Exception){}try {InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity(); }catch(Exception){}try {InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat(); }catch(Exception){}try {InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat(); }catch(Exception){}try {Inbounddeliverycur_amount(); }catch(Exception){}try {Inbounddeliveryamount(); }catch(Exception){}try {Inbounddeliverycur_discount_amount(); }catch(Exception){}try {Inbounddeliverynetamount_before_vat(); }catch(Exception){}try {InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount(); }catch(Exception){}try {Inbounddeliverycur_netamount_before_vat(); }catch(Exception){}try {Inbounddeliveryduedate(); }catch(Exception){}try {Inbounddeliveryvat_amount(); }catch(Exception){}try {Inbounddeliveryextra_discount_amount(); }catch(Exception){}try {Inbounddeliverycur_vat_amount(); }catch(Exception){}try {Inbounddeliveryprevoius_discount_amount(); }catch(Exception){}try {InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat(); }catch(Exception){}try {Inbounddeliverydiscount_amount(); }catch(Exception){}}if(field == 'DeleteItemFormMaterialItem.vat_value'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();Inbounddeliverynetamount_after_vat();Inbounddeliverycur_netamount_after_vat();}if(field == 'DeleteItemFormMaterialItem.quantity'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();Inbounddeliverynetamount_after_vat();Inbounddeliverycur_netamount_after_vat();}if(field == 'DeleteItemFormMaterialItem.vat_amount'){Inbounddeliverycur_vat_amount();Inbounddeliveryvat_amount();}if(field == 'DeleteItemFormMaterialItem.amount'){Inbounddeliverycur_amount();Inbounddeliveryamount();}if(field == 'updateMaster.txDate'){Inbounddeliveryduedate();}if(field == 'DeleteItemFormSkuItem.price_per_unit'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();}if(field == 'updateMaster.exchange_rate'){Inbounddeliverycur_vat_amount();Inbounddeliverycur_discount_amount();Inbounddeliverycur_amount();Inbounddeliverycur_netamount_before_vat();Inbounddeliverycur_netamount_after_vat();}if(field == 'DeleteItemFormMaterialItem.discount_amount'){Inbounddeliverycur_discount_amount();Inbounddeliverydiscount_amount();}if(field == 'updateMaster.credit_term'){Inbounddeliveryduedate();}if(field == 'DeleteItemFormReferenceTaxInvoiceItem.quantity'){InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount();}if(field == 'DeleteItemFormAttachItem.vat_type'){InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat();}if(field == 'DeleteItemFormSkuItem.discount_value'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();}if(field == 'DeleteItemFormReferenceTaxInvoiceItem.discount_value'){InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount();}if(field == 'DeleteItemFormMaterialItem.netamount_before_vat'){Inbounddeliverycur_netamount_before_vat();Inbounddeliverynetamount_before_vat();}if(field == 'DeleteItemFormReferenceTaxInvoiceItem.price_per_unit'){InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount();}if(field == 'DeleteItemFormMaterialItem.prevoius_discount_amount'){Inbounddeliveryprevoius_discount_amount();}if(field == 'DeleteItemFormAttachItem.vat_rate'){InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat();}if(field == 'DeleteItemFormSkuItem.vat_value'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();}if(field == 'DeleteItemFormSkuItem.quantity'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();}if(field == 'DeleteItemFormMaterialItem.price_per_unit'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();Inbounddeliverynetamount_after_vat();Inbounddeliverycur_netamount_after_vat();}if(field == 'DeleteItemFormMaterialItem.extra_discount_amount'){Inbounddeliveryextra_discount_amount();}if(field == 'DeleteItemFormAttachItem.amount'){InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat();}if(field == 'DeleteItemFormMaterialItem.discount_value'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();Inbounddeliverynetamount_after_vat();Inbounddeliverycur_netamount_after_vat();} 
+ 
+ try { flushAllField('DeleteItemFormSkuItem'); } catch (Exception){ } 
+ try { flushAllField('DeleteItemFormReferenceTaxInvoiceItem'); } catch (Exception){ } 
+ try { flushAllField('DeleteItemFormMaterialItem'); } catch (Exception){ } 
+ try { flushAllField('DeleteItemFormAttachItem'); } catch (Exception){ } 
+ try { flushAllField('DeleteItemFormAttachItem'); } catch (Exception){ } 
+ try { flushAllField('updateMaster'); } catch (Exception){ } 
+ try { checkAllField('DeleteItemFormSkuItem'); } catch (Exception){ } 
+ try { checkAllField('DeleteItemFormReferenceTaxInvoiceItem'); } catch (Exception){ } 
+ try { checkAllField('DeleteItemFormMaterialItem'); } catch (Exception){ } 
+ try { checkAllField('DeleteItemFormAttachItem'); } catch (Exception){ } 
+ try { checkAllField('DeleteItemFormAttachItem'); } catch (Exception){ } 
+ try { checkAllField('updateMaster'); } catch (Exception){ }  
+ if(field == 'DeleteItemFormMaterialItem.quantity') {
+  InbounddeliveryMaterialItemInbounddeliveryMaterialItemquantityconstrain();
+}
+ viewConstrain();
+
+ try { backupAllField('updateMaster'); } catch (Exception){ } ;
+ return true;}
+function validateConstrain() {
+InbounddeliveryMaterialItemInbounddeliveryMaterialItemquantityconstrain();/*validate*/}
+ function viewConstrain() {
+}
+
+/*RecalMaster*/function recal(field) {if(field=='all'){try {InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity(); }catch(Exception){}try {InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat(); }catch(Exception){}}if(field == 'updateMaster.discount_value'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();}if(field == 'updateMaster.quantity'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();}if(field == 'updateMaster.price_per_unit'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();}if(field == 'updateMaster.vat_value'){InbounddeliveryMaterialItemInbounddeliveryMaterialItemhandling_quantity();InbounddeliveryMaterialItemInbounddeliveryMaterialItemnetamount_after_vat();} 
+ 
+ try { flushAllField('updateMaster'); } catch (Exception){ } 
+ try { checkAllField('updateMaster'); } catch (Exception){ }  
+ if(field == 'updateMaster.quantity') {
+  InbounddeliveryMaterialItemInbounddeliveryMaterialItemquantityconstrain();
+}
+ viewConstrain();
+
+ try { backupAllField('updateMaster'); } catch (Exception){ } ;
+ return true;}
+function validateConstrain() {
+InbounddeliveryMaterialItemInbounddeliveryMaterialItemquantityconstrain();/*validate*/}
+ function viewConstrain() {
+}
+
+/*RecalMaster*/function recal(field) {if(field=='all'){try {InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat(); }catch(Exception){}}if(field == 'updateMaster.discount_value'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();}if(field == 'updateMaster.quantity'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();}if(field == 'updateMaster.price_per_unit'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();}if(field == 'updateMaster.vat_value'){InbounddeliverySkuItemInbounddeliverySkuItemnetamount_after_vat();} 
+ 
+ try { flushAllField('updateMaster'); } catch (Exception){ } 
+ try { checkAllField('updateMaster'); } catch (Exception){ }  
+ 
+ viewConstrain();
+
+ try { backupAllField('updateMaster'); } catch (Exception){ } ;
+ return true;}
+function validateConstrain() {
+}
+ function viewConstrain() {
+}
+
+/*RecalMaster*/function recal(field) { 
+ 
+ try { flushAllField('updateMaster'); } catch (Exception){ } 
+ try { checkAllField('updateMaster'); } catch (Exception){ }  
+ 
+ viewConstrain();
+
+ try { backupAllField('updateMaster'); } catch (Exception){ } ;
+ return true;}
+function validateConstrain() {
+}
+ function viewConstrain() {
+}
+
+/*RecalMaster*/function recal(field) {if(field=='all'){try {InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount(); }catch(Exception){}}if(field == 'updateMaster.discount_value'){InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount();}if(field == 'updateMaster.quantity'){InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount();}if(field == 'updateMaster.price_per_unit'){InbounddeliveryReferenceTaxInvoiceItemInbounddeliveryReferenceTaxInvoiceItemdiscount_amount();} 
+ 
+ try { flushAllField('updateMaster'); } catch (Exception){ } 
+ try { checkAllField('updateMaster'); } catch (Exception){ }  
+ 
+ viewConstrain();
+
+ try { backupAllField('updateMaster'); } catch (Exception){ } ;
+ return true;}
+function validateConstrain() {
+}
+ function viewConstrain() {
+}
+
+/*RecalMaster*/function recal(field) {if(field=='all'){try {InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat(); }catch(Exception){}}if(field == 'updateMaster.vat_rate'){InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat();}if(field == 'updateMaster.vat_type'){InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat();}if(field == 'updateMaster.amount'){InbounddeliveryAttachItemInbounddeliveryAttachItemnetamount_after_vat();} 
+ 
+ try { flushAllField('updateMaster'); } catch (Exception){ } 
+ try { checkAllField('updateMaster'); } catch (Exception){ }  
+ 
+ viewConstrain();
+
+ try { backupAllField('updateMaster'); } catch (Exception){ } ;
+ return true;}
+function validateConstrain() {
+}
+ function viewConstrain() {
+}
+```
+
+## สถานะและ action (businessdocument)
+
+- สถานะ: new, wait, wait1, wait2, active, active1, active2, cancel, cancel1, success, success1, new, wait, wait1, wait2, active, active1, active2, cancel, cancel1, success, success1
+- task: create, wait, waitstate, print, view, newfrom, update, confirm, changestate, approve, approvetime, lock, unlock, createByModelList, create, waitstate, print, view, newfrom, update, confirm, changestate, approve, approvetime, lock, unlock, createByModelList
+
+## config รุ่นย่อย / ค่าเริ่มต้น / constraint (businessdocumentextend)
+
+ตัด state/task ที่ซ้ำกับด้านบนออก · `⇒` = ค่าภายใน tag
+
+```
+business-documents type=Inbounddelivery
+  standard
+    states
+    task-list
+  business-document name=Inbounddelivery type=Inbounddelivery version=1
+    validation enable=true end-date=unbound start-date=04/02/2010 suspend=false
+    action-list
+      action name=create
+        tasks
+      action name=waitstate
+        tasks
+      action name=newfrom
+        tasks
+      action name=update
+        tasks
+      action name=confirm
+        tasks
+      action name=changestate
+        tasks
+      action name=approve
+        tasks
+      action name=approvetime
+        tasks
+      action name=lock
+        tasks
+      action name=unlock
+        tasks
+      action name=createByModelList
+        tasks
+    constraints
+      constraint name=postProductAvaliable-positive-only value=true
+    states
+    hidden
+      attribute-member data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel name=MaterialItem
+          attribute hiddentype=hide name=flow_refdoctype
+          attribute hiddentype=hide name=flow_refdocdate
+          attribute hiddentype=hide name=refdetailorderno
+          attribute hiddentype=hide name=quantity
+          attribute hiddentype=hide name=status
+          attribute hiddentype=hide name=price
+          attribute hiddentype=hide name=exchangerate
+          attribute hiddentype=hide name=fixrate
+          attribute hiddentype=hide name=order_unitID
+          attribute hiddentype=hide name=order_unitCode
+          attribute hiddentype=hide name=order_unitName
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryChangeStateItemModel name=ChangeStateItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryPrintItemModel name=PrintItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryTransportItemModel name=TransportItem
+    init-attribute
+      init-attribute-member businessdocument-from=Po data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Po item-from=Master
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+  business-document name=IB type=IB version=1
+    validation enable=true end-date=unbound start-date=04/02/2010 suspend=false
+    action-list
+      action name=create
+        tasks
+      action name=waitstate
+        tasks
+      action name=newfrom
+        tasks
+      action name=update
+        tasks
+      action name=confirm
+        tasks
+      action name=changestate
+        tasks
+      action name=approve
+        tasks
+      action name=approvetime
+        tasks
+      action name=lock
+        tasks
+      action name=unlock
+        tasks
+      action name=createByModelList
+        tasks
+    constraints
+      constraint name=postProductAvaliable-positive-only value=true
+    init-attribute
+      init-attribute-member businessdocument-from=Po data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Po inittype=one2many item-from=Master
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-from=txDate data-to=flow_refdocdate data-type=java.sql.Date isGroup=false
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-from=detailOrderNo data-to=detailOrderNo data-type=java.lang.Integer isGroup=false
+    init-attribute
+      init-attribute-member businessdocument-from=CO data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Contract item-from=Master
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-to=createbyCode data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("code")
+        attribute data-to=createbyName data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("name")
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+    init-attribute
+      init-attribute-member businessdocument-from=PTX data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Purchasetaxinvoice inittype=many2one item-from=Master
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-from=vat_businesspartner_taxid data-to=businesspartner_taxid data-type=java.lang.String isGroup=false
+        attribute data-from=vat_branch data-to=businesspartner_vatbranch data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_address data-to=businesspartner_address data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_city data-to=businesspartner_city data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_zipcode data-to=businesspartner_zipcode data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_country data-to=businesspartner_country data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_tel data-to=businesspartner_tel data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_name data-to=vat_businesspartner_name data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_taxid data-to=vat_businesspartner_taxid data-type=java.lang.String isGroup=false
+        attribute data-from=vat_branch data-to=vat_businesspartner_vatbranch data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_address data-to=vat_businesspartner_address data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_city data-to=vat_businesspartner_city data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_zipcode data-to=vat_businesspartner_zipcode data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_country data-to=vat_businesspartner_country data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_tel data-to=vat_businesspartner_tel data-type=java.lang.String isGroup=false
+        attribute data-to=contact_addressbook_name data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("contactname"):""
+        attribute data-to=contact_position data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("position"):""
+        attribute data-to=contact_addressbook_address data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("address"):""
+        attribute data-to=contact_addressbook_tel data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("tel"):""
+        attribute data-from=vat_type data-to=vat_type data-type=java.lang.Integer isGroup=false
+        attribute data-from=tax_netamount_before_vat data-to=netamount_before_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=tax_vat_amount data-to=vat_amount data-type=java.lang.Double isGroup=false
+        attribute data-from=tax_netamount_after_vat data-to=netamount_after_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=branchCode data-to=branchCode data-type=java.lang.String isGroup=false
+        attribute data-to=movementtypeCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getMovementTypeTo($M.{"txType"}, "IB" , $M.{"movementtypeCode"})
+        attribute data-to=createbyCode data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("code")
+        attribute data-to=createbyName data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("name")
+        attribute data-from=taxinvoice_vendorCode data-to=businesspartnerCode data-type=java.lang.String isGroup=false
+        attribute data-from=taxinvoice_vendorCode data-to=vat_businesspartnerCode data-type=java.lang.String isGroup=false
+        attribute data-from=document_categoryCode data-to=document_categoryCode data-type=java.lang.String isGroup=false
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+        init-attribute-display
+          attributes filter-field=cn_status filter-value=1 name=MaterialItem
+            attribute caption=รหัสสินค้า fieldname=materialCode
+            attribute caption=สินค้า fieldname=materialName
+            attribute caption=ปริมาณ fieldname=quantity
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-from=quantity data-to=quantity data-type=java.lang.Double isGroup=false
+          attribute data-from=price_per_unit data-to=price_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-from=amount data-to=amount data-type=java.lang.Double isGroup=false
+          attribute data-from=discount_amount data-to=discount_amount data-type=java.lang.Double isGroup=false
+          attribute data-from=extra_discount_amount data-to=extra_discount_amount data-type=java.lang.Double isGroup=false
+          attribute data-from=netamount_before_vat data-to=netamount_before_vat data-type=java.lang.Double isGroup=false
+          attribute data-to=vat_value data-type=java.lang.String isGroup=false process-expression=(($ITEM.{"vat_amount"}*100)/$ITEM.{"netamount_before_vat"})+"%"
+          attribute data-to=vat_amount data-type=java.lang.Double isGroup=false process-expression=((($ITEM.{"vat_amount"}*100)/$ITEM.{"netamount_before_vat"})*$ITEM.{"netamount_before_vat"})/100
+          attribute data-from=netamount_after_vat data-to=netamount_after_vat data-type=java.lang.Double isGroup=false
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+          attribute data-to=order_unitCode data-type=java.lang.String isGroup=false process-expression=$ITEM.{"order_unitCode"}
+    init-attribute
+      init-attribute-member businessdocument-from=IB data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Inbounddelivery item-from=ExpendItem
+        attribute data-to=createtime data-type=java.sql.Timestamp isGroup=false process-expression=(new java.sql.Timestamp(System.currentTimeMillis()))
+        attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+        attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-from=vendorName data-to=vat_businesspartner_name data-type=java.lang.String isGroup=false
+        attribute data-to=amount data-type=java.lang.Double isGroup=false process-expression=$M.{"amount"}
+        attribute data-to=extra_discount_value data-type=java.lang.String isGroup=false process-expression=""
+        attribute data-to=extra_discount_amount data-type=java.lang.Double default-value=0 isGroup=false
+        attribute data-from=vendorID data-to=businesspartnerID data-type=java.lang.Integer isGroup=false
+        attribute data-from=vendorCode data-to=businesspartnerCode data-type=java.lang.String isGroup=false
+        attribute data-from=vendorName data-to=businesspartnerName data-type=java.lang.String isGroup=false
+        attribute data-to=document_categoryCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB" , $M.{"document_categoryCode"})
+        attribute data-to=document_categoryName data-type=java.lang.String isGroup=false process-expression=$F.{"DocumentcategoryFacade",red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB" , $M.{"document_categoryCode"})}==null?"":$F.{"DocumentcategoryFacade",red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB" , $M.{"document_categoryCode"})}.getProperty("name")
+        init-attribute-display
+          attributes name=MaterialItem
+            attribute caption=รหัสสินค้า fieldname=materialCode
+            attribute caption=ชื่อสินค้า fieldname=materialName
+        attributes data-from=ExpendItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-from=detailOrderNo data-to=detailOrderNo data-type=java.lang.Integer isGroup=false
+          attribute data-from=amount data-to=price_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-from=amount data-to=amount data-type=java.lang.Double isGroup=false
+          attribute data-to=discount_value data-type=java.lang.String isGroup=false process-expression=""
+          attribute data-to=discount_amount data-type=java.lang.Double default-value=0 isGroup=false
+          attribute data-to=extra_discount_amount data-type=java.lang.Double default-value=0 isGroup=false
+          attribute data-from=amount data-to=netamount_before_vat data-type=java.lang.Double isGroup=false
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=materialID data-to=materialID data-type=java.lang.Integer isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+          attribute data-from=materialName data-to=materialName data-type=java.lang.String isGroup=false
+        attributes data-from=ExpendItem data-to=ExpendItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryExpendItemModel
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+    init-attribute
+      init-attribute-member data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+    states
+    hidden
+      attribute-member data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel
+        attribute hiddentype=hide name=securityaccesskey
+        attribute hiddentype=hide name=purchase_discount_value
+        attribute hiddentype=hide name=purchase_discount_amount
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel name=MaterialItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySerialNumberItemModel name=SerialNumberItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryReferenceTaxInvoiceItemModel name=ReferenceTaxInvoiceItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryDistributecostcenterItemModel name=DistributecostcenterItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryExpendItemModel name=ExpendItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryAttachItemModel name=AttachItem
+    init-value
+      init-attribute-member
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel name=MaterialItem
+          attribute data-type=java.lang.String name=vat_value process-expression=7%
+          attribute data-type=java.lang.String name=status process-expression=1
+          attribute data-type=java.lang.String name=status_asset process-expression=1
+          attribute data-type=java.lang.String name=consign_status process-expression=0
+          attribute data-type=java.lang.Integer name=return_status process-expression=1
+          attribute data-type=java.lang.String name=stockstatusCode process-expression=Good
+          attribute data-type=java.lang.String name=itemcategoryCode process-expression=IC_001
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySerialNumberItemModel name=SerialNumberItem
+          attribute data-type=java.lang.String name=status_SerialNumber process-expression=1
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryReceiveItemModel name=ReceiveItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryPaymentItemModel name=PaymentItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryReferenceTaxInvoiceItemModel name=ReferenceTaxInvoiceItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryDistributecostcenterItemModel name=DistributecostcenterItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryExpendItemModel name=ExpendItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryAttachItemModel name=AttachItem
+    init-attribute
+      init-attribute-member businessdocument-from=PO data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Po inittype=many2one item-from=Master
+        attribute data-to=createtime data-type=java.sql.Timestamp isGroup=false process-expression=(new java.sql.Timestamp(System.currentTimeMillis()))
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-to=extra_discount_value data-type=java.lang.String isGroup=false process-expression=""
+        attribute data-to=extra_discount_amount data-type=java.lang.Double default-value=0 isGroup=false
+        attribute data-to=movementtypeCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getMovementTypeTo($M.{"txType"}, "", "IB" , $M.{"movementtypeCode"})
+        attribute data-to=movementtypeName data-type=java.lang.String isGroup=false process-expression=$F.{"MovementtypeFacade",red.plugin.core.CoreFunction.getMovementTypeTo($M.{"txType"}, "", "IB" , $M.{"movementtypeCode"})}==null?"":$F.{"MovementtypeFacade",red.plugin.core.CoreFunction.getMovementTypeTo($M.{"txType"}, "", "IB" , $M.{"movementtypeCode"})}.getProperty("name")
+        attribute data-to=createbyCode data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("code")
+        attribute data-to=createbyName data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("name")
+        attribute data-to=document_categoryCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB" , $M.{"document_categoryCode"})
+        attribute data-to=document_categoryName data-type=java.lang.String isGroup=false process-expression=$F.{"DocumentcategoryFacade",red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB" , $M.{"document_categoryCode"})}==null?"":$F.{"DocumentcategoryFacade",red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB" , $M.{"document_categoryCode"})}.getProperty("name")
+        attribute data-from=request_departmentCode data-to=departmentCode data-type=java.lang.String isGroup=false
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+          predefine-mapping ⇒ GOLDX_TRADE_IB_INIT_SKUITEM
+        init-attribute-display
+          attribute caption=ชื่อคู่ค้า fieldname=vat_businesspartner_name
+          attribute caption=เลขที่อ้างอิง fieldname=refDocNo
+          attribute caption=ประเภทรายการ fieldname=movementtypeName
+          attribute caption=สาขา fieldname=branchName
+          attribute caption=มูลค่า fieldname=netamount_after_vat
+          attributes filter-field=status filter-value=1 filter-value_2=null filter-value_3=null name=MaterialItem
+            attribute caption=รหัส fieldname=materialCode
+            attribute caption=รายการ fieldname=materialName
+            attribute caption=จำนวน fieldname=quantity
+            attribute caption=ราคา/หน่วย fieldname=price_per_unit
+            attribute caption=จำนวนเงิน fieldname=netamount_after_vat
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-to=quantity data-type=java.lang.Double isGroup=false process-expression=$ITEM.{"quantity"}-$ITEM.{"delivery_document_unit"}
+          attribute data-from=price_per_unit data-to=price_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-to=amount data-type=java.lang.Double isGroup=false process-expression=($ITEM.{"quantity"}-$ITEM.{"delivery_document_unit"})*$ITEM.{"price_per_unit"}
+          attribute data-from=discount_value data-to=discount_value data-type=java.lang.String isGroup=false
+          attribute data-from=discount_amount data-to=discount_amount data-type=java.lang.Double isGroup=false
+          attribute data-to=extra_discount_amount data-type=java.lang.Double isGroup=false process-expression=0
+          attribute data-to=netamount_before_vat data-type=java.lang.Double isGroup=false process-expression=$ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"quantity"}-$ITEM.{"delivery_document_unit"}))
+          attribute data-to=vat_amount data-type=java.lang.Double isGroup=false process-expression=($ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"quantity"}-$ITEM.{"delivery_document_unit"})))*0.07
+          attribute data-to=netamount_after_vat data-type=java.lang.Double isGroup=false process-expression=$ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"quantity"}-$ITEM.{"delivery_document_unit"}))+(($ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"quantity"}-$ITEM.{"delivery_document_unit"})))*0.07)
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=discount_value_per_unit data-to=discount_value_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-to=previous_discount_value_per_unit data-type=java.lang.Double isGroup=false process-expression=$ITEM.getDouble("previous_discount_value_per_unit")+$ITEM.getDouble("extra_discount_per_unit")
+          attribute data-from=total_discount_per_unit data-to=total_discount_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-to=extra_discount_per_unit data-type=java.lang.Double default-value=0 isGroup=false
+          attribute data-from=netamount_before_vat data-to=netamount_before_extra_discount data-type=java.lang.Double isGroup=false
+          attribute data-from=vat_base data-to=vat_base data-type=java.lang.Double isGroup=false
+          attribute data-to=return_status data-type=java.lang.Integer default-value=0 isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+          attribute data-from=order_unitCode data-to=order_unitCode data-type=java.lang.String isGroup=false
+          attribute data-from=stockstatusCode data-to=stockstatusCode data-type=java.lang.String isGroup=false
+          attribute data-to=storagelocationCode data-type=java.lang.String isGroup=false process-expression=$M.{"storagelocationCode"}
+          attribute data-to=storagelocationName data-type=java.lang.String isGroup=false process-expression=$M.{"storagelocationName"}
+          attribute data-from=itemcategoryCode data-to=itemcategoryCode data-type=java.lang.String isGroup=false
+        attributes data-from=SerialNumberItem data-to=SerialNumberItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySerialNumberItemModel
+          attribute data-from=serialnumber data-to=serialnumber data-type=java.lang.String isGroup=false
+          attribute data-to=status_SerialNumber data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+        attributes data-from=ExpendItem data-to=ExpendItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryExpendItemModel
+          attribute data-from=detailOrderNo data-to=detailOrderNo data-type=java.lang.Integer isGroup=false
+          attribute data-from=amount data-to=amount data-type=java.lang.Double isGroup=false
+          attribute data-from=percentage data-to=percentage data-type=java.lang.Double isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=materialID data-to=materialID data-type=java.lang.Integer isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+          attribute data-from=materialName data-to=materialName data-type=java.lang.String isGroup=false
+          attribute data-from=vendorID data-to=vendorID data-type=java.lang.Integer isGroup=false
+          attribute data-from=vendorCode data-to=vendorCode data-type=java.lang.String isGroup=false
+          attribute data-from=vendorName data-to=vendorName data-type=java.lang.String isGroup=false
+  business-document name=IB5 type=IB5 version=1
+    validation enable=true end-date=unbound start-date=04/02/2010 suspend=false
+    action-list
+      action name=create
+        tasks
+      action name=waitstate
+        tasks
+      action name=newfrom
+        tasks
+      action name=update
+        tasks
+      action name=confirm
+        tasks
+      action name=changestate
+        tasks
+      action name=approve
+        tasks
+      action name=approvetime
+        tasks
+      action name=lock
+        tasks
+      action name=unlock
+        tasks
+      action name=createByModelList
+        tasks
+    constraints
+      constraint name=postProductAvaliable-positive-only value=true
+    init-attribute
+      init-attribute-member businessdocument-from=Po data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Po inittype=one2many item-from=Master
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-from=txDate data-to=flow_refdocdate data-type=java.sql.Date isGroup=false
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-from=detailOrderNo data-to=detailOrderNo data-type=java.lang.Integer isGroup=false
+    init-attribute
+      init-attribute-member businessdocument-from=CO data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Contract item-from=Master
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-to=createbyCode data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("code")
+        attribute data-to=createbyName data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("name")
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+    init-attribute
+      init-attribute-member businessdocument-from=PTX data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Purchasetaxinvoice inittype=many2one item-from=Master
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-from=vat_businesspartner_taxid data-to=businesspartner_taxid data-type=java.lang.String isGroup=false
+        attribute data-from=vat_branch data-to=businesspartner_vatbranch data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_address data-to=businesspartner_address data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_city data-to=businesspartner_city data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_zipcode data-to=businesspartner_zipcode data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_country data-to=businesspartner_country data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_tel data-to=businesspartner_tel data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_name data-to=vat_businesspartner_name data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_taxid data-to=vat_businesspartner_taxid data-type=java.lang.String isGroup=false
+        attribute data-from=vat_branch data-to=vat_businesspartner_vatbranch data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_address data-to=vat_businesspartner_address data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_city data-to=vat_businesspartner_city data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_zipcode data-to=vat_businesspartner_zipcode data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_country data-to=vat_businesspartner_country data-type=java.lang.String isGroup=false
+        attribute data-from=vat_businesspartner_tel data-to=vat_businesspartner_tel data-type=java.lang.String isGroup=false
+        attribute data-to=contact_addressbook_name data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("contactname"):""
+        attribute data-to=contact_position data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("position"):""
+        attribute data-to=contact_addressbook_address data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("address"):""
+        attribute data-to=contact_addressbook_tel data-type=java.lang.String isGroup=false process-expression=$M.{"taxinvoice_vendorCode"}.equals("")?"":$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").size()>0?((Model)$F.{"BusinesspartnerFacade",$M.{"taxinvoice_vendorCode"}}.getProperty("VendorContactItem").get(0)).getString("tel"):""
+        attribute data-from=vat_type data-to=vat_type data-type=java.lang.Integer isGroup=false
+        attribute data-from=tax_netamount_before_vat data-to=netamount_before_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=tax_vat_amount data-to=vat_amount data-type=java.lang.Double isGroup=false
+        attribute data-from=tax_netamount_after_vat data-to=netamount_after_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=branchCode data-to=branchCode data-type=java.lang.String isGroup=false
+        attribute data-to=movementtypeCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getMovementTypeTo($M.{"txType"}, "IB" , $M.{"movementtypeCode"})
+        attribute data-to=createbyCode data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("code")
+        attribute data-to=createbyName data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("name")
+        attribute data-from=taxinvoice_vendorCode data-to=businesspartnerCode data-type=java.lang.String isGroup=false
+        attribute data-from=taxinvoice_vendorCode data-to=vat_businesspartnerCode data-type=java.lang.String isGroup=false
+        attribute data-from=document_categoryCode data-to=document_categoryCode data-type=java.lang.String isGroup=false
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+        init-attribute-display
+          attributes filter-field=cn_status filter-value=1 name=MaterialItem
+            attribute caption=รหัสสินค้า fieldname=materialCode
+            attribute caption=สินค้า fieldname=materialName
+            attribute caption=ปริมาณ fieldname=quantity
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-from=quantity data-to=quantity data-type=java.lang.Double isGroup=false
+          attribute data-from=price_per_unit data-to=price_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-from=amount data-to=amount data-type=java.lang.Double isGroup=false
+          attribute data-from=discount_amount data-to=discount_amount data-type=java.lang.Double isGroup=false
+          attribute data-from=extra_discount_amount data-to=extra_discount_amount data-type=java.lang.Double isGroup=false
+          attribute data-from=netamount_before_vat data-to=netamount_before_vat data-type=java.lang.Double isGroup=false
+          attribute data-to=vat_value data-type=java.lang.String isGroup=false process-expression=(($ITEM.{"vat_amount"}*100)/$ITEM.{"netamount_before_vat"})+"%"
+          attribute data-to=vat_amount data-type=java.lang.Double isGroup=false process-expression=((($ITEM.{"vat_amount"}*100)/$ITEM.{"netamount_before_vat"})*$ITEM.{"netamount_before_vat"})/100
+          attribute data-from=netamount_after_vat data-to=netamount_after_vat data-type=java.lang.Double isGroup=false
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+          attribute data-to=order_unitCode data-type=java.lang.String isGroup=false process-expression=$ITEM.{"order_unitCode"}
+    init-attribute
+      init-attribute-member data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+    init-value
+      init-attribute-member
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel name=MaterialItem
+          attribute data-type=java.lang.String name=vat_value process-expression=7%
+          attribute data-type=java.lang.String name=status process-expression=1
+          attribute data-type=java.lang.String name=status_asset process-expression=1
+          attribute data-type=java.lang.String name=stockstatusCode process-expression=Good
+          attribute data-type=java.lang.String name=itemcategoryCode process-expression=IC_001
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySerialNumberItemModel name=SerialNumberItem
+          attribute data-type=java.lang.String name=status_SerialNumber process-expression=1
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryReferenceTaxInvoiceItemModel name=ReferenceTaxInvoiceItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryDistributecostcenterItemModel name=DistributecostcenterItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryExpendItemModel name=ExpendItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryAttachItemModel name=AttachItem
+    init-attribute
+      init-attribute-member businessdocument-from=IB data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Inbounddelivery inittype=many2one item-from=Master
+        attribute data-to=createtime data-type=java.sql.Timestamp isGroup=false process-expression=(new java.sql.Timestamp(System.currentTimeMillis()))
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-from=amount data-to=amount data-type=java.lang.Double isGroup=false
+        attribute data-to=extra_discount_value data-type=java.lang.String isGroup=false process-expression=""
+        attribute data-to=extra_discount_amount data-type=java.lang.Double isGroup=false process-expression=0
+        attribute data-from=netamount_before_vat data-to=netamount_before_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=netamount_after_vat data-to=netamount_after_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=branchCode data-to=branchCode data-type=java.lang.String isGroup=false
+        attribute data-to=movementtypeCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getMovementTypeTo($M.{"txType"}, "", "IB5" , $M.{"movementtypeCode"})
+        attribute data-to=createbyCode data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("code")
+        attribute data-to=createbyName data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("name")
+        attribute data-to=document_categoryCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB5" , $M.{"document_categoryCode"})
+        attribute data-from=departmentCode data-to=departmentCode data-type=java.lang.String isGroup=false
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+        init-attribute-display
+          attribute caption=ชื่อคู่ค้า fieldname=vat_businesspartner_name
+          attribute caption=ประเภทรายการ fieldname=movementtypeName
+          attribute caption=สาขา fieldname=branchName
+          attribute caption=มูลค่า fieldname=netamount_after_vat
+          attributes filter-field=return_status filter-value=1 name=MaterialItem
+            attribute caption=รหัส fieldname=materialCode
+            attribute caption=รายการ fieldname=materialName
+            attribute caption=จำนวน fieldname=quantity
+            attribute caption=ราคา/หน่วย fieldname=price_per_unit
+            attribute caption=จำนวนเงิน fieldname=netamount_after_vat
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-to=quantity data-type=java.lang.Double isGroup=false process-expression=$ITEM.getDouble("quantity")-($ITEM.getDouble("return_qty"))
+          attribute data-from=price_per_unit data-to=price_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-to=amount data-type=java.lang.Double isGroup=false process-expression=($ITEM.getDouble("quantity")-($ITEM.getDouble("return_qty")))*$ITEM.{"price_per_unit"}
+          attribute data-from=discount_value data-to=discount_value data-type=java.lang.String isGroup=false
+          attribute data-from=discount_amount data-to=discount_amount data-type=java.lang.Double isGroup=false
+          attribute data-to=prevoius_discount_amount data-type=java.lang.Double isGroup=false process-expression=$ITEM.getDouble("prevoius_discount_amount")+$ITEM.getDouble("extra_discount_amount")
+          attribute data-to=extra_discount_amount data-type=java.lang.Double isGroup=false process-expression=0
+          attribute data-to=netamount_before_vat data-type=java.lang.Double isGroup=false process-expression=$ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.getDouble("quantity")-($ITEM.getDouble("return_qty"))))
+          attribute data-from=vat_value data-to=vat_value data-type=java.lang.String isGroup=false
+          attribute data-to=vat_amount data-type=java.lang.Double isGroup=false process-expression=($ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.getDouble("quantity")-($ITEM.getDouble("return_qty")))))*0.07
+          attribute data-to=netamount_after_vat data-type=java.lang.Double isGroup=false process-expression=$ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.getDouble("quantity")-($ITEM.getDouble("return_qty"))))+(($ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.getDouble("quantity")-($ITEM.getDouble("return_qty")))))*0.07)
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-to=receive_unit data-type=java.lang.Double isGroup=false process-expression=$ITEM.getDouble("quantity")-($ITEM.getDouble("return_qty"))
+          attribute data-to=previous_discount_value_per_unit data-type=java.lang.Double isGroup=false process-expression=$ITEM.getDouble("previous_discount_value_per_unit")+$ITEM.getDouble("extra_discount_per_unit")
+          attribute data-to=extra_discount_per_unit data-type=java.lang.Double default-value=0 isGroup=false
+          attribute data-from=netamount_before_vat data-to=netamount_before_extra_discount data-type=java.lang.Double isGroup=false
+          attribute data-to=vat_base data-type=java.lang.Double isGroup=false process-expression=$M.getInt("vat_type")==1?($ITEM.{"netamount_after_vat"}):($ITEM.{"netamount_before_vat"})
+          attribute data-to=return_status data-type=java.lang.Integer default-value=1 isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+          attribute data-from=order_unitCode data-to=order_unitCode data-type=java.lang.String isGroup=false
+          attribute data-from=businesspartnerCode data-to=businesspartnerCode data-type=java.lang.String isGroup=false
+          attribute data-from=branchCode data-to=branchCode data-type=java.lang.String isGroup=false
+          attribute data-from=request_departmentCode data-to=request_departmentCode data-type=java.lang.String isGroup=false
+          attribute data-from=stockstatusCode data-to=stockstatusCode data-type=java.lang.String isGroup=false
+          attribute data-from=itemcategoryCode data-to=itemcategoryCode data-type=java.lang.String isGroup=false
+        attributes data-from=SerialNumberItem data-to=SerialNumberItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySerialNumberItemModel
+          attribute data-from=serialnumber data-to=serialnumber data-type=java.lang.String isGroup=false
+          attribute data-to=status_SerialNumber data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+    init-attribute
+      init-attribute-member businessdocument-from=PO data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel documenttype-from=Po inittype=many2one item-from=Master
+        attribute data-to=createtime data-type=java.sql.Timestamp isGroup=false process-expression=(new java.sql.Timestamp(System.currentTimeMillis()))
+        attribute data-from=txType data-to=flow_refdoctype data-type=java.lang.String isGroup=false
+        attribute data-from=txNo data-to=flow_refdocno data-type=java.lang.String isGroup=false
+        attribute data-to=user_owner data-type=java.lang.String isGroup=false process-expression=$CURRENTUSERNAME
+        attribute data-to=init_type data-type=java.lang.String default-value=Y isGroup=false
+        attribute data-from=amount data-to=amount data-type=java.lang.Double isGroup=false
+        attribute data-to=extra_discount_value data-type=java.lang.String isGroup=false process-expression=""
+        attribute data-to=extra_discount_amount data-type=java.lang.Double isGroup=false process-expression=0
+        attribute data-from=netamount_before_vat data-to=netamount_before_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=netamount_after_vat data-to=netamount_after_vat data-type=java.lang.Double isGroup=false
+        attribute data-from=branchCode data-to=branchCode data-type=java.lang.String isGroup=false
+        attribute data-to=movementtypeCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getMovementTypeTo($M.{"txType"}, "", "IB5" , $M.{"movementtypeCode"})
+        attribute data-to=createbyCode data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("code")
+        attribute data-to=createbyName data-type=java.lang.String isGroup=false process-expression=$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}==null?"":$F.{"EmployeeFacade","username="+$CURRENTUSERNAME}.getProperty("name")
+        attribute data-to=document_categoryCode data-type=java.lang.String isGroup=false process-expression=red.plugin.core.CoreFunction.getDocumentCategoryTo($M.{"txType"}, "", "IB5" , $M.{"document_categoryCode"})
+        attribute data-from=request_departmentCode data-to=departmentCode data-type=java.lang.String isGroup=false
+        predefine-mappings
+          predefine-mapping ⇒ GEN_PC_INITIAL_IB5_deleteRow
+          predefine-mapping ⇒ GEN_PC_INITIAL_INBOUNDDELIVERY
+        init-attribute-display
+          attribute caption=ชื่อคู่ค้า fieldname=vat_businesspartner_name
+          attribute caption=ประเภทรายการ fieldname=movementtypeName
+          attribute caption=สาขา fieldname=branchName
+          attribute caption=มูลค่า fieldname=netamount_after_vat
+          attributes filter-field=return_status filter-value=1 filter-value_1=null filter-value_2=null filter-value_3=null name=MaterialItem
+            attribute caption=รหัส fieldname=materialCode
+            attribute caption=รายการ fieldname=materialName
+            attribute caption=จำนวน fieldname=quantity
+            attribute caption=ราคา/หน่วย fieldname=price_per_unit
+            attribute caption=จำนวนเงิน fieldname=netamount_after_vat
+        attributes data-from=MaterialItem data-to=MaterialItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel
+          attribute data-from=delivery_document_unit data-to=quantity data-type=java.lang.Double isGroup=false
+          attribute data-from=price_per_unit data-to=price_per_unit data-type=java.lang.Double isGroup=false
+          attribute data-to=amount data-type=java.lang.Double isGroup=false process-expression=($ITEM.{"delivery_document_unit"})*$ITEM.{"price_per_unit"}
+          attribute data-from=discount_value data-to=discount_value data-type=java.lang.String isGroup=false
+          attribute data-from=discount_amount data-to=discount_amount data-type=java.lang.Double isGroup=false
+          attribute data-to=prevoius_discount_amount data-type=java.lang.Double isGroup=false process-expression=$ITEM.getDouble("prevoius_discount_amount")+$ITEM.getDouble("extra_discount_amount")
+          attribute data-to=extra_discount_amount data-type=java.lang.Double isGroup=false process-expression=0
+          attribute data-to=netamount_before_vat data-type=java.lang.Double isGroup=false process-expression=$ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"delivery_document_unit"}))
+          attribute data-from=vat_value data-to=vat_value data-type=java.lang.String isGroup=false
+          attribute data-to=vat_amount data-type=java.lang.Double isGroup=false process-expression=($ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"delivery_document_unit"})))*0.07
+          attribute data-to=netamount_after_vat data-type=java.lang.Double isGroup=false process-expression=$ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"delivery_document_unit"}))+(($ITEM.{"amount"}-(($ITEM.{"extra_discount_amount"}/$ITEM.{"quantity"})*($ITEM.{"delivery_document_unit"})))*0.07)
+          attribute data-to=status data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=status_asset data-type=java.lang.String isGroup=false process-expression=$ITEM.{"delivery_document_unit"}==0?null:$ITEM.{"status_asset"}
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=delivery_document_unit data-to=receive_unit data-type=java.lang.Double isGroup=false
+          attribute data-to=previous_discount_value_per_unit data-type=java.lang.Double isGroup=false process-expression=$ITEM.getDouble("previous_discount_value_per_unit")+$ITEM.getDouble("extra_discount_per_unit")
+          attribute data-to=extra_discount_per_unit data-type=java.lang.Double isGroup=false process-expression=0
+          attribute data-from=netamount_before_vat data-to=netamount_before_extra_discount data-type=java.lang.Double isGroup=false
+          attribute data-from=vat_base data-to=vat_base data-type=java.lang.Double isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+          attribute data-from=materialName data-to=materialName data-type=java.lang.String isGroup=false
+          attribute data-from=order_unitCode data-to=order_unitCode data-type=java.lang.String isGroup=false
+          attribute data-from=order_unitName data-to=order_unitName data-type=java.lang.String isGroup=false
+          attribute data-from=stockstatusCode data-to=stockstatusCode data-type=java.lang.String isGroup=false
+          attribute data-from=itemcategoryCode data-to=itemcategoryCode data-type=java.lang.String isGroup=false
+        attributes data-from=SerialNumberItem data-to=SerialNumberItem data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySerialNumberItemModel
+          attribute data-from=serialnumber data-to=serialnumber data-type=java.lang.String isGroup=false
+          attribute data-to=status_SerialNumber data-type=java.lang.String default-value=1 isGroup=false
+          attribute data-to=flow_refdoctype data-type=java.lang.String isGroup=false process-expression=$M.{"txType"}
+          attribute data-to=flow_refdocno data-type=java.lang.String isGroup=false process-expression=$M.{"txNo"}
+          attribute data-from=detailOrderNo data-to=flow_refdetailorderno data-type=java.lang.String isGroup=false
+          attribute data-from=materialCode data-to=materialCode data-type=java.lang.String isGroup=false
+    states
+    hidden
+      attribute-member data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel
+        attribute hiddentype=hide name=securityaccesskey
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel name=MaterialItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySkuItemModel name=SkuItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliverySerialNumberItemModel name=SerialNumberItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryExpendItemModel name=ExpendItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryReceiveItemModel name=ReceiveItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryPaymentItemModel name=PaymentItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryReferenceTaxInvoiceItemModel name=ReferenceTaxInvoiceItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryDistributecostcenterItemModel name=DistributecostcenterItem
+        attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryAttachItemModel name=AttachItem
+```
+
+## lookup (lookupdocument) — การเติมค่าเมื่อเลือกข้อมูลอ้างอิง
+
+### Inbounddelivery_Unitofmeasure.xml
+
+```
+lookup name=Inbounddelivery
+  sent
+    attribute-member data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryChangeStateItemModel fill-type=append name=ChangeStateItem
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryPrintItemModel fill-type=append name=PrintItem
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryTransportItemModel fill-type=append name=TransportItem
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel fill-type=append name=MaterialItem
+        attribute data-type=java.lang.String name=materialCode value-type=const
+  get
+    attribute-member data-type=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryModel lookup=QUERYDATA("select distinct uomcode, uomname from ( (select if(e.code is null,f.code,e.code) as uomcode, if(e.name is null,f.name,e.name) as uomname from materialmaterial a left join unitofmeasureunitofmeasure f on a.baseunitid=f.id left join materialmaterialunitofmeasuregroupitem b on a.id=b.materialid left join unitofmeasuregroupunitofmeasuregroup c on b.unitofmeasuregroupid=c.id left join unitofmeasuregroupunitofmeasuregroupunitofmeasureitem d on c.id=d.unitofmeasuregroupid left join unitofmeasureunitofmeasure e on d.unitofmeasureid=e.id where (c.lockstatus is null or c.lockstatus<>'cancel') and a.code='"+$P.{"materialCode"}+"') union (select c.code as uomcode, c.name as uomname from materialmaterial a left join materialmaterialunitofmeasureitem b on a.id=b.materialid left join unitofmeasureunitofmeasure c on b.unitofmeasureid=c.id where (c.lockstatus is null or c.lockstatus<>'cancel') and a.code='"+$P.{"materialCode"}+"') ) material_uom where uomcode is not null order by uomcode, uomname","")
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryChangeStateItemModel fill-type=append name=ChangeStateItem
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryPrintItemModel fill-type=append name=PrintItem
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryTransportItemModel fill-type=append name=TransportItem
+      attributes class-name=red.inf.inbounddelivery.inbounddelivery.InbounddeliveryMaterialItemModel fill-type=replace name=MaterialItem
+        attribute data-type=java.lang.String name=order_unitCode process-expression=$RESULT.getProperty("uomcode") value-type=formula
+        attribute data-type=java.lang.String name=order_unitName process-expression=$RESULT.getProperty("uomname") value-type=formula
+```
+
+## predefinemapping ที่สร้าง/อัปเดตเอกสารนี้
+
+`AA_P_003_Update_Status_Assets_Inbound`, `AA_P_003_Update_Status_Assets_Inbound_Undo`, `AA_P_006_Update_Inbounddelivery_Is_Asset`, `BTNC_01_03_01_Create_IB_From_SO`, `BTNC_01_03_04_Load_IB_From_API_INB`, `F_09_04_IB_Update_Return_unit`, `F_09_04_IB_Update_Return_unit_undo`, `F_30_02_Update_IB_AfterCreate`, `F_65_08_Update_AdjustVat_IB`, `F_66_01_02_Update_Inbounddelivery_Is_Asset`, `GEN_FI_P_STATUS2_IB_AP3`, `GEN_FI_P_STATUS2_IB_AP3_UNDO`, `GEN_FI_P_STATUS2_IB_autoAP`, `GEN_GGW_NETTING_017_CREATE_IB`, `GEN_GGW_SellStock_P_004_createIBGoldpaid`, `GEN_GGW_WEBHOOK_IB`, `GEN_MM_CreateIB_Outsource`, `GEN_MM_P_Inb_001_Update_Inb_Status_By_Sinv`, `GEN_MM_P_Inb_002_Update_Inb_BillAmount_by_Sinv`, `GEN_MM_P_Inb_002_Update_Inb_BillAmount_by_Sinv_Undo`, `GEN_PC_AP5_close_IB5`, `GEN_PC_AP5_close_IB5_UNDO`, `GEN_PC_CREATE_IB_EXPEND_BY_IB`, `GEN_PC_IB5_AfterCreate`, `GEN_PC_IB_AfterCreate`, `GEN_PC_INITIAL_IB5_deleteRow`, `GEN_PC_INITIAL_INBOUNDDELIVERY`, `GEN_PC_P_IB_notAP3`, `GEN_PC_P_IB_notAP3_revert`, `GEN_PC_P_INB_015_CONVERT_ORDER_UNIT_TO_BASEUNIT`, `GEN_PC_P_UpdateCost_IB5`, `GEN_PC_P_Update_IB_status`, `GEN_PC_P_Update_IB_status_UNDO`, `GEN_PC_P_Update_IB_status_from_PTX`, `GEN_PC_UPDATE_INBOUNDDELIVERY`, `GOLDX_TRADE_IB_INIT_SKUITEM`, `GoldTrade_API_Create_IB_From_PO_Deposit`, `GoldTrade_API_Netting_IB_Sumvalue`, `GoldTrade_API_P_Netting_createIB`, `Goldtrade_GEN_PC_INITIAL_INBOUNDDELIVERY`, `Update_IB_Cost_From_GR_GI`, `Update_IB_Cost_From_GR_GI_SKU`, `createUpdateSerialnumberIB`
+
+(รายละเอียด field-by-field อยู่ในการ์ด process ของ BP ที่เรียกใช้)
+
+## แบบฟอร์มพิมพ์ (jrxml)
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddelivery_L.jrxml`
+
+- parameters: companyName, reportName, reportCode, ExternalWhereClause, ExternalOrderByClause
+- fields: ID, TXNO, TXTYPE, REFDOCNO, REMARK
+
+```sql
+SELECT A.ID ,A.TXNO,A.TXTYPE,A.REFDOCNO,A.REMARK FROM  inbounddeliveryinbounddelivery A , businesspartnerbusinesspartner C, currencycurrency E, branchbranch B, businesspartnerbusinesspartner D WHERE  A.PAYEEID = D.ID AND  A.VENDORID = C.ID AND  A.BRANCHID = B.ID AND  A.CURRENCYID = E.ID AND  $P!{ExternalWhereClause} ORDER BY $P!{ExternalOrderByClause}
+```
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddelivery_P.jrxml`
+
+- parameters: companyName, reportName, reportCode, ExternalWhereClause, ExternalOrderByClause
+- fields: ID, TXNO, TXTYPE, REFDOCNO, REMARK
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddelivery_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverychangestateitem_L.jrxml`
+
+- parameters: masterid
+- fields: 
+
+```sql
+SELECT A.inbounddeliveryID  FROM  inbounddeliveryinbounddeliverychangestateitem A , employeeemployee B WHERE  A.ACTION_BYID = B.ID AND INBOUNDDELIVERYID=$P{masterid}
+```
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverychangestateitem_P.jrxml`
+
+- parameters: masterid
+- fields: 
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverychangestateitem_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverymaterialitem_L.jrxml`
+
+- parameters: masterid
+- fields: 
+
+```sql
+SELECT A.inbounddeliveryID  FROM  inbounddeliveryinbounddeliverymaterialitem A , salegroupsalegroup H, employeeemployee K, warehousewarehouse F, sale_personsale_person I, materialmaterial B, batchprofilebatchprofile L, valuationareavaluationarea S, materialtypematerialtype D, stocktypestocktype G, serialprofileserialprofile M, currencycurrency P, valuationclassvaluationclass R, unitofmeasureunitofmeasure C, movementtypemovementtype E, departmentdepartment J, unitofmeasureunitofmeasure O, unitofmeasureunitofmeasure Q, unitofmeasureunitofmeasure N WHERE  A.VALUATIONAREAID = S.ID AND  A.MATERIALTYPEID = D.ID AND  A.HANDLING_UNITID = O.ID AND  A.VALUATIONCLASSID = R.ID AND  A.REQUISITIONERID = K.ID AND  A.SALEGROUPID = H.ID AND  A.ORDER_UNITID = C.ID AND  A.CURRENCYID = P.ID AND  A.MATERIALID = B.ID AND  A.BASE_COST_UNITID = Q.ID AND  A.BATCHPROFILEID = L.ID AND  A.STOCKTYPEID = G.ID AND  A.SALEPERSONID = I.ID AND  A.SERIALPROFILEID = M.ID AND  A.WAREHOUSEID = F.ID AND  A.REQUISITION_DEPARTMENTID = J.ID AND  A.WEIGHT_UNITID = N.ID AND  A.MOVEMENTTYPEID = E.ID AND INBOUNDDELIVERYID=$P{masterid}
+```
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverymaterialitem_P.jrxml`
+
+- parameters: masterid
+- fields: 
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverymaterialitem_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliveryprintitem_L.jrxml`
+
+- parameters: masterid
+- fields: 
+
+```sql
+SELECT A.inbounddeliveryID  FROM  inbounddeliveryinbounddeliveryprintitem A , employeeemployee B WHERE  A.PRINT_BYID = B.ID AND INBOUNDDELIVERYID=$P{masterid}
+```
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliveryprintitem_P.jrxml`
+
+- parameters: masterid
+- fields: 
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliveryprintitem_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverytransportitem_L.jrxml`
+
+- parameters: masterid
+- fields: 
+
+```sql
+SELECT A.inbounddeliveryID  FROM  inbounddeliveryinbounddeliverytransportitem A , transporttransport B WHERE  A.TRANSPORTID = B.ID AND INBOUNDDELIVERYID=$P{masterid}
+```
+
+### `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverytransportitem_P.jrxml`
+
+- parameters: masterid
+- fields: 
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverytransportitem_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddelivery_L.jrxml`
+
+- parameters: companyName, reportName, reportCode, ExternalWhereClause, ExternalOrderByClause
+- fields: ID, TXNO, TXTYPE, REFDOCNO, REMARK
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddelivery_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddelivery_P.jrxml`
+
+- parameters: companyName, reportName, reportCode, ExternalWhereClause, ExternalOrderByClause
+- fields: ID, TXNO, TXTYPE, REFDOCNO, REMARK
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/form/inbounddelivery/inbounddelivery/inbounddeliveryinbounddelivery_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverychangestateitem_L.jrxml`
+
+- parameters: masterid
+- fields: 
+
+```sql
+SELECT A.INBOUNDDELIVERYID  FROM  inbounddeliveryinbounddeliverychangestateitem A , employeeemployee B WHERE  A.ACTION_BYID = B.ID AND INBOUNDDELIVERYID=$P{masterid}
+```
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverychangestateitem_P.jrxml`
+
+- parameters: masterid
+- fields: 
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverychangestateitem_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliveryprintitem_L.jrxml`
+
+- parameters: masterid
+- fields: 
+
+```sql
+SELECT A.INBOUNDDELIVERYID  FROM  inbounddeliveryinbounddeliveryprintitem A , employeeemployee B WHERE  A.PRINT_BYID = B.ID AND INBOUNDDELIVERYID=$P{masterid}
+```
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliveryprintitem_P.jrxml`
+
+- parameters: masterid
+- fields: 
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliveryprintitem_L.jrxml`
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverytransportitem_L.jrxml`
+
+- parameters: masterid
+- fields: 
+
+```sql
+SELECT A.INBOUNDDELIVERYID  FROM  inbounddeliveryinbounddeliverytransportitem A , transporttransport B WHERE  A.TRANSPORTID = B.ID AND INBOUNDDELIVERYID=$P{masterid}
+```
+
+### `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverytransportitem_P.jrxml`
+
+- parameters: masterid
+- fields: 
+- query: เหมือน `WEB-INF/jsp/inbounddelivery/report/inbounddelivery/inbounddelivery/inbounddeliveryinbounddeliverytransportitem_L.jrxml`
+
