@@ -203,6 +203,24 @@ route ลงทะเบียนใน `app_pages.dart` + คอมไพล์
 - ปุ่มเพิ่มบัญชีออมทองซ่อนเพราะ จำนวนบัญชี (3) ≥ โควตาสาขา (3) ตามตั้งใจ (§2.24); ต่อยอด Gotcha 12 (permission/flag) + 20 (ข้อสรุปต้องมีข้อมูลจริง)
 - ก่อนบอก "หาโค้ดไม่เจอ ต้องถามหลังบ้าน" ให้เปิด backend-and-tools ก่อน — 12-14 บอกว่าหา `/standarddata/newslist` ไม่เจอ ทั้งที่ §2.18 จดไว้แล้วว่า standarddata เป็น SQL ใน `conf_dataapitest`
 
+### 32. แอปเด้งเฉพาะ Android release (debug และ iOS ปกติ) → สงสัย R8 ก่อน (2026-12-18)
+uCrop เด้งเพราะ R8 เปลี่ยนชื่อ `org.xmlpull.v1.XmlPullParser`; แก้ด้วย keep ใน `android/app/proguard-rules.pro`. พิสูจน์ได้โดยไม่ต้องมีเครื่อง: build release แล้วดู `mapping.txt` (packaging ล้มเพราะไม่มี keystore แต่ R8 รันไปแล้ว; `flutter run --release` ใช้ไม่ได้บนเครื่องนี้). Flutter ใส่ rule มาตรฐานของ Android ให้อยู่แล้ว
+
+### 33. ต่อยอดโฟลว์แก้ไข KYC ต้องระวัง state ค้าง (2026-12-18)
+`uniqueListEditDTO` / `uniqueListDosaveEditDTO` / `editKycCurrentStep` อยู่ข้ามรอบ และ `.then(step--)` ของหน้าที่ถูกปิดทำงานหลัง reset แบบ sync → ล้างใน `openEditKycDialog` **หลัง** `getCustomerInformationKYC()`. อาการเมื่อพลาด: หัวข้อถูกข้ามแล้วส่งเลย
+
+### 34. ก่อนให้แอปเรียก endpoint ที่อยู่ ให้อ่านกฎตาม addressType ของหลังบ้าน (2026-12-18)
+`wallet-portfolio-service` `ManageMasterService`: `PERMANENT_ADDRESS` และ `ADDRESS_AS_ID_CARD` แก้/ลบไม่ได้ สร้างได้ประเภทละ 1. การแก้ 11/12 ให้แอปเรียก update จึงพังทุกครั้ง → ตอนนี้แอปแสดงอย่างเดียว
+
+### 35. ถามว่า TC "ทำแล้วไหม" สำหรับเรื่องที่ผลอยู่ใน BO → ไล่จนถึงตารางที่หน้าตรวจของ BO อ่าน (2026-12-21)
+แก้ไข KYC: `auth-service` เก็บรูป/ข้อมูลเฉพาะหัวข้อที่ตีกลับ (หรือที่แอปส่งใน `customerEditDTOList`) → `trading-service` ย้ายรูป → ระบบ BO ภายนอกคัดลอกลงใบตรวจสอบ. ทอดสุดท้ายโค้ดไม่อยู่ในเครื่อง ให้ตอบว่า "ไม่แน่ใจ" แล้วพิสูจน์ด้วย query หลังเทส. user ไม่เทสเองถ้าเราบอกว่าเสร็จ
+
+### 36. สัญญาข้อมูลกับหลังบ้าน: ส่ง payload เต็มและอ่านโค้ดที่เขาเขียนก่อนปิด (2026-12-21)
+`customerEditDTOList` หลังบ้านข้ามรายการที่ไม่มี `tabName` หรือ `fieldName` (ค่า enum `TabRegister` / `FieldRegister` ใน micro-lib). รอบแรกแอปส่งแค่ tabName จึงไม่มีผล
+
+### 37. วันที่จาก customer-information เป็น milliseconds ทุกช่อง (2026-12-21)
+`registerDTO.birthDate` เคยถูกแปลงด้วย `fromMicrosecondsSinceEpoch` ทำให้ค่าที่ส่งกลับเป็นปี 1970 ขณะที่หน้าจอแสดงถูก. ก่อนเปิดให้หลังบ้านบันทึกหัวข้อข้อมูลส่วนตัวทับ ต้องเช็คหน่วยของทุกค่าที่ส่งกลับ
+
 ## กติกาที่ user ตั้งไว้ (GoldX — ใช้กับ Claude และ Codex)
 
 - **commit/push**: ไม่ทำเองถ้า user ไม่ได้สั่งตรงๆ (ปกติ user commit เอง; ถ้าสั่ง "commit ขึ้นไป" ค่อยทำ — ดูข้อ Gold-Plus ด้านล่าง); แก้เสร็จให้บอกรายชื่อไฟล์ที่ต้อง commit (แยก repo `GoldX-Mobile` / `gold_x_core`) แล้วหยุด; commit message ไม่มี trailer ของ Claude/Codex; ห้าม start dev server / long-running process เอง (one-off script ที่จบเองได้)
